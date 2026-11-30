@@ -10,3 +10,4 @@
 - POS expenses are service-only through admin-pos with HMAC-verified admin sessions; expense cancellation preserves history, and WhatsApp sharing is a read-only draft/receipt, never a sale mutation.
 - Brand/seasonal images live as real files in public/brand, not Lovable asset pointers; the owner hosts on Hostinger, where /__l5e asset URLs don't exist.
 - Online checkout uses Stripe Checkout (owner's STRIPE_TEST_API_KEY) via create-stripe-checkout, priced by validated-payment; confirm-stripe-payment marks orders paid only from Stripe's session record (paid, BRL, exact amount), replacing Mercado Pago as the owner chose.
+- stripe-webhook trusts no payload: it re-fetches the event by id from Stripe and delegates to confirm-stripe-payment, so async Pix payments settle without a signing secret.
