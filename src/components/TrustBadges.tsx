@@ -13,7 +13,7 @@ export default function TrustBadges() {
         </div>
         <span className="text-[12px] font-bold text-foreground leading-tight">Compra segura</span>
         <span className="text-[10px] text-muted-foreground leading-tight">
-          Pagamento processado pelo <span className="font-semibold text-[#009EE3]">Mercado Pago</span>
+          Pagamento processado pelo <span className="font-semibold text-[#635BFF]">Stripe</span>
         </span>
       </div>
       <div className={card}>

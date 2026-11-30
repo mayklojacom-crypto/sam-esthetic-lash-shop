@@ -13,7 +13,7 @@ export default function PrivacyPolicy() {
       <h2>Dados que você informa na compra</h2>
       <ul>
         <li>Nome, CPF, e-mail, telefone, endereço de entrega e observações do pedido.</li>
-        <li>Usamos esses dados para registrar o pedido, gerar o pagamento Pix pelo Mercado Pago e fazer a entrega.</li>
+        <li>Usamos esses dados para registrar o pedido, processar o pagamento pelo Stripe e fazer a entrega.</li>
         <li>Para calcular o frete, o CEP e o número do endereço são usados para consultar o endereço e a rota de entrega.</li>
       </ul>
 
