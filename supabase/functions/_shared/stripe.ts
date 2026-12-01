@@ -1,6 +1,6 @@
 // Minimal Stripe REST client (form-encoded). Uses the owner's own test/live secret key.
 export function stripeKey() {
-  const key = Deno.env.get('STRIPE_TEST_API_KEY');
+  const key = Deno.env.get('STRIPE_LIVE_API_KEY') || Deno.env.get('STRIPE_TEST_API_KEY');
   if (!key) throw new Error('Pagamento com cartão não configurado');
   return key;
 }
