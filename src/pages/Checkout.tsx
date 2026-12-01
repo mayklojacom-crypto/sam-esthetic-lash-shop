@@ -262,7 +262,7 @@ const Checkout = () => {
       setQuoting(false);
       if (quote?.quoteToken) {
         selectDelivery({ ...delivery, quote });
-        toast.success(`Frete calculado: ${formatBRL(quote.price)}. Confira o total e toque em Pagar com Pix.`);
+        toast.success(`Frete calculado: ${formatBRL(quote.price)}. Confira o total e toque em Ir para o pagamento.`);
       } else {
         setPixError('Ainda não conseguimos calcular o frete deste endereço. Seus dados estão salvos: tente novamente em instantes. Nenhum valor foi cobrado.');
       }
@@ -278,7 +278,7 @@ const Checkout = () => {
         size: i.selectedSize || undefined,
       }));
 
-      const { data: response, error } = await supabase.functions.invoke('create-pix-payment', {
+      const { data: response, error } = await supabase.functions.invoke('create-stripe-checkout', {
         body: {
           items: mpItems,
           customer: {
@@ -293,6 +293,7 @@ const Checkout = () => {
           delivery: { cep: delivery.address.cep, number: data.number.trim(), quoteToken: delivery.quote?.quoteToken },
           couponCode: appliedCoupon?.code,
           expectedTotal: displayTotal,
+          siteUrl: window.location.origin,
         },
       });
 
@@ -300,24 +301,17 @@ const Checkout = () => {
         if (error instanceof FunctionsHttpError) {
           const detail = await error.context.json().catch(() => null);
           if (detail?.code === 'TOTAL_CHANGED' && detail.pricing) setServerPricing(detail.pricing);
-          throw new Error(detail?.error || 'Não foi possível gerar o Pix. Tente novamente.');
+          throw new Error(detail?.error || 'Não foi possível iniciar o pagamento. Tente novamente.');
         }
         throw error;
       }
 
-      if (response?.qr_code_base64 && response?.qr_code) {
-        setPixData({
-          payment_id: response.payment_id,
-          qr_code_base64: response.qr_code_base64,
-          qr_code: response.qr_code,
-          external_reference: response.external_reference,
-        });
-        setPixStatus('pending');
+      if (response?.url) {
         track.addPaymentInfo(analyticsItems, response.external_reference);
-        toast.success('QR Code Pix gerado! Escaneie para pagar.');
-      } else {
-        throw new Error('QR Code não retornado');
+        window.location.href = response.url;
+        return;
       }
+      throw new Error('Não foi possível abrir o pagamento');
     } catch (err) {
       console.error('Pix payment error:', err);
       const message = err instanceof Error ? err.message : 'Erro ao gerar pagamento Pix. Tente novamente.';
@@ -548,11 +542,11 @@ const Checkout = () => {
                         className="w-full bg-primary text-primary-foreground py-3.5 rounded-xl font-bold flex items-center justify-center gap-2.5 hover:brightness-110 transition-all text-sm disabled:opacity-60"
                       >
                         {loadingMP || quoting ? <Loader2 size={18} className="animate-spin" /> : <QrCode size={18} />}
-                        {loadingMP ? 'Gerando QR Code...' : quoting ? 'Calculando frete...' : pixAvailable ? `Pagar com Pix${displayTotal !== null ? ` · ${formatBRL(displayTotal)}` : ''}` : 'Calcular frete e continuar'}
+                        {loadingMP ? 'Abrindo pagamento...' : quoting ? 'Calculando frete...' : pixAvailable ? `Ir para o pagamento${displayTotal !== null ? ` · ${formatBRL(displayTotal)}` : ''}` : 'Calcular frete e continuar'}
                       </Button>
 
                       <p className="text-[11px] text-muted-foreground text-center">
-                        {pixAvailable ? 'Produtos e frete serão conferidos antes de gerar o QR Code.' : 'Vamos calcular o frete deste endereço e mostrar o total antes de gerar o Pix.'}
+                        {pixAvailable ? 'Produtos e frete são conferidos antes do pagamento seguro pelo Stripe.' : 'Vamos calcular o frete deste endereço e mostrar o total antes do pagamento.'}
                       </p>
                       {pixError && <p role="alert" className="text-sm text-destructive">{pixError}</p>}
 
@@ -631,7 +625,7 @@ const Checkout = () => {
               <div className="mt-4 pt-4 border-t border-border space-y-2">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <ShieldCheck size={14} className="text-primary flex-shrink-0" />
-                  <span className="text-[11px] font-medium">Pix processado pelo Mercado Pago</span>
+                  <span className="text-[11px] font-medium">Pagamento processado pelo Stripe</span>
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Lock size={14} className="text-primary flex-shrink-0" />

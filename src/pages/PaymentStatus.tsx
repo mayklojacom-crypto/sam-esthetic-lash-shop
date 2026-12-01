@@ -7,6 +7,7 @@ import BottomNav from '@/components/BottomNav';
 import { useVerifiedOrder } from '@/hooks/useVerifiedOrder';
 import { Button } from '@/components/ui/button';
 import { trackPurchase } from '@/lib/analytics';
+import { supabase } from '@/integrations/supabase/client';
 
 const PaymentStatus = () => {
   const [searchParams] = useSearchParams();
@@ -16,6 +17,15 @@ const PaymentStatus = () => {
   const { purchase, loading, error, retry, order } = useVerifiedOrder(reference);
   const status = purchase ? 'approved' : order?.payment_status === 'pending' ? 'pending' : 'unknown';
   const paymentId = searchParams.get('payment_id') || searchParams.get('collection_id') || '';
+
+  // Ask the server to check Stripe's own record for this order, then re-read the order.
+  useEffect(() => {
+    if (!reference) return;
+    let active = true;
+    void supabase.functions.invoke('confirm-stripe-payment', { body: { external_reference: reference } })
+      .then(({ data }) => { if (active && data?.status === 'approved') retry(); });
+    return () => { active = false; };
+  }, [reference]);
 
   useEffect(() => {
     if (purchase) {
