@@ -36,7 +36,7 @@ const empty: Omit<Coupon, 'id' | 'created_at'> = {
 };
 
 const AdminCoupons = () => {
-  const { token } = useAdminAuth();
+  const { token, logout } = useAdminAuth();
   const [items, setItems] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -48,7 +48,13 @@ const AdminCoupons = () => {
       body,
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (error) throw error;
+    if (error) {
+      const res = (error as { context?: Response }).context;
+      if (res?.status === 401) { toast.error('Sua sessão expirou. Entre novamente no painel.'); logout(); throw new Error('Sessão expirada'); }
+      let msg = 'Erro de conexão';
+      try { const j = await res?.json(); if (j?.error) msg = String(j.error).includes('duplicate') ? 'Já existe um cupom com esse código' : j.error; } catch { /* keep default */ }
+      throw new Error(msg);
+    }
     return data;
   };
 
