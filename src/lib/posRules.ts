@@ -1,16 +1,18 @@
 export type PosPayment = 'pix' | 'dinheiro' | 'credito' | 'debito';
 export const POS_PAYMENT_LABELS: Record<PosPayment, string> = { pix: 'Pix', dinheiro: 'Dinheiro', credito: 'Crédito', debito: 'Débito' };
+export const POS_SALE_PAYMENT_LABELS: Record<string, string> = { ...POS_PAYMENT_LABELS, stripe: 'Online (Stripe)' };
 export const POS_EXPENSE_LABELS = { anuncios: 'Anúncios', produtos: 'Compra de produtos', aluguel: 'Aluguel', transporte: 'Transporte', outros: 'Outros' };
 export interface PosExpenseLike { amount: number | string; cancelled: boolean; payment_method: string }
 export function posBalance(sales: PosSaleLike[], expenses: PosExpenseLike[]) {
   const sold = posSummary(sales);
   const costs = posSummary(expenses.map(e => ({ total: e.amount, cancelled: e.cancelled, payment_method: e.payment_method })));
-  return { expenses: costs.total, balance: r2(sold.total - costs.total), byMethod: Object.fromEntries(Object.keys(POS_PAYMENT_LABELS).map(m => [m, r2((sold.byMethod[m] || 0) - (costs.byMethod[m] || 0))])) };
+  const methods = [...new Set([...Object.keys(POS_PAYMENT_LABELS), ...Object.keys(sold.byMethod), ...Object.keys(costs.byMethod)])];
+  return { expenses: costs.total, balance: r2(sold.total - costs.total), byMethod: Object.fromEntries(methods.map(m => [m, r2((sold.byMethod[m] || 0) - (costs.byMethod[m] || 0))])) };
 }
 export interface PosShareData {
   id?: string; cancelled?: boolean; created_at?: string;
   items: { name: string; quantity: number; unit_price: number; line_total: number }[];
-  subtotal: number; discount: number; total: number; payment_method: string | null;
+  subtotal: number; discount: number; freight?: number; total: number; payment_method: string | null;
 }
 export function posShareUrl(sale: PosShareData) {
   const money = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -18,8 +20,9 @@ export function posShareUrl(sale: PosShareData) {
   const text = ['SAM ESTHETIC', title,
     ...(sale.created_at ? [new Date(sale.created_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })] : []),
     ...sale.items.map(i => `${i.quantity}× ${i.name} · ${money(i.unit_price)} cada · ${money(i.line_total)}`),
-    `Subtotal: ${money(sale.subtotal)}`, `Desconto: ${money(sale.discount)}`, `Total: ${money(sale.total)}`,
-    `Forma de pagamento: ${POS_PAYMENT_LABELS[sale.payment_method as PosPayment] || 'Não escolhida'}`,
+    `Subtotal: ${money(sale.subtotal)}`, `Desconto: ${money(sale.discount)}`,
+    ...(sale.freight !== undefined ? [`Frete: ${money(sale.freight)}`] : []), `Total: ${money(sale.total)}`,
+    `Forma de pagamento: ${POS_SALE_PAYMENT_LABELS[sale.payment_method ?? ''] || 'Não escolhida'}`,
   ].join('\n');
   return `https://wa.me/5562998755213?text=${encodeURIComponent(text)}`;
 }

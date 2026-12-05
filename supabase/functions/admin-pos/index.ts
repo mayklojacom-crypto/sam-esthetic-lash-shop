@@ -14,6 +14,7 @@ const SaleSchema = z.object({
 });
 const IdSchema = z.object({ id: z.string().uuid() });
 const RangeSchema = z.object({ from: z.string().datetime(), to: z.string().datetime() });
+const AlertSchema = z.object({ since: z.string().datetime().optional() });
 const DateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v => !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v);
 const ExpenseSchema = z.object({
   description: z.string().trim().min(1).max(200),
@@ -42,6 +43,17 @@ Deno.serve(async (req) => {
       return json({ products: data });
     }
     const body = await req.json().catch(() => ({}));
+    if (action === 'alerts') {
+      const p = AlertSchema.safeParse(body);
+      if (!p.success) return json({ error: 'Consulta de avisos inválida' }, 400);
+      const checkedAt = new Date().toISOString();
+      if (!p.data.since) return json({ sales: [], checkedAt });
+      const { data, error } = await sb.from('pos_sales').select('id,total,source_order_id,created_at')
+        .eq('cancelled', false).gte('created_at', p.data.since).lt('created_at', checkedAt).order('created_at').limit(1000);
+      if (error) throw error;
+      // Overlap the last timestamp when a batch is full; the client deduplicates by sale id.
+      return json({ sales: data, checkedAt: data?.length === 1000 ? data[data.length - 1].created_at : checkedAt });
+    }
     if (action === 'expense') {
       const p = ExpenseSchema.safeParse(body);
       if (!p.success) return json({ error: 'Preencha descrição, data e valor positivo com até dois decimais' }, 400);

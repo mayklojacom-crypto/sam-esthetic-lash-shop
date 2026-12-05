@@ -4,7 +4,7 @@ import { ArrowLeft, Minus, Plus, Search, ShoppingCart, Trash2, Receipt, Store, X
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
-import { posBalance, posShareUrl, posTotals, posSummary, POS_PAYMENT_LABELS, type PosPayment } from '@/lib/posRules';
+import { posBalance, posShareUrl, posTotals, posSummary, POS_PAYMENT_LABELS, POS_SALE_PAYMENT_LABELS, type PosPayment } from '@/lib/posRules';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -12,7 +12,7 @@ import PosExpenses, { type PosExpense } from '@/components/admin/PosExpenses';
 
 interface Prod { id: string; name: string; price: number; stock: number; image: string; active: boolean }
 interface SaleItem { product_id: string; name: string; unit_price: number; quantity: number; line_total: number }
-interface Sale { id: string; items: SaleItem[]; subtotal: number; discount: number; total: number; payment_method: string; notes: string; cancelled: boolean; created_at: string }
+interface Sale { id: string; items: SaleItem[]; subtotal: number; discount: number; freight?: number; source_order_id?: string | null; total: number; payment_method: string; notes: string; cancelled: boolean; created_at: string }
 
 const brl = (n: number) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -67,6 +67,12 @@ export default function AdminPOS() {
 
   useEffect(() => { if (token) loadProducts(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [token]);
   useEffect(() => { if (token && tab !== 'vender') loadSales(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [tab, from, to, token]);
+  useEffect(() => {
+    const refresh = () => { void loadProducts(); if (tab !== 'vender') void loadSales(); };
+    window.addEventListener('pos-sales-updated', refresh);
+    return () => window.removeEventListener('pos-sales-updated', refresh);
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [tab, from, to, token]);
 
   const filtered = useMemo(() => {
     const n = q.trim().toLowerCase();
@@ -217,8 +223,8 @@ export default function AdminPOS() {
             <p className="text-xs text-slate-500">{summary.count} {summary.count === 1 ? 'venda' : 'vendas'}</p>
             <div className="mt-3 border-t border-border pt-3 space-y-1 text-sm"><div className="flex justify-between"><span>Despesas no período</span><strong>{brl(balance.expenses)}</strong></div><div className="flex justify-between"><span>Vendas menos despesas</span><strong>{brl(balance.balance)}</strong></div></div>
             <div className="grid grid-cols-2 gap-2 mt-3">
-              {(Object.keys(POS_PAYMENT_LABELS) as PosPayment[]).map((m) => (
-                <div key={m} className="bg-slate-50 rounded-xl p-2"><p className="text-[11px] text-slate-500">{POS_PAYMENT_LABELS[m]}</p><p className="font-bold text-sm">{brl(summary.byMethod[m] || 0)}</p><p className="text-[11px] text-muted-foreground mt-1">Após despesas: {brl(balance.byMethod[m] || 0)}</p></div>
+              {Object.keys(POS_SALE_PAYMENT_LABELS).map((m) => (
+                <div key={m} className="bg-slate-50 rounded-xl p-2"><p className="text-[11px] text-slate-500">{POS_SALE_PAYMENT_LABELS[m]}</p><p className="font-bold text-sm">{brl(summary.byMethod[m] || 0)}</p><p className="text-[11px] text-muted-foreground mt-1">Após despesas: {brl(balance.byMethod[m] || 0)}</p></div>
               ))}
             </div>
           </div>
@@ -229,17 +235,18 @@ export default function AdminPOS() {
               <li key={s.id} className={`bg-white rounded-xl border border-slate-200 p-3 ${s.cancelled ? 'opacity-60' : ''}`}>
                 <div className="flex items-center gap-2">
                   <Receipt size={16} className="text-purple-600" />
-                  <span className="text-xs text-slate-500 flex-1">{new Date(s.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · {POS_PAYMENT_LABELS[s.payment_method as PosPayment] ?? s.payment_method}</span>
+                  <span className="text-xs text-slate-500 flex-1">{new Date(s.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · {POS_SALE_PAYMENT_LABELS[s.payment_method] ?? s.payment_method}</span>
                   <span className={`font-bold ${s.cancelled ? 'line-through' : ''}`}>{brl(s.total)}</span>
                 </div>
                 <ul className="mt-1.5 text-xs text-slate-700 space-y-0.5">
                   {s.items.map((it, i) => <li key={i}>{it.quantity}× {it.name}</li>)}
                 </ul>
                 {Number(s.discount) > 0 && <p className="text-xs text-emerald-600 mt-1">Desconto {brl(s.discount)}</p>}
+                {s.source_order_id && <><p className="text-xs text-muted-foreground mt-1">Frete: {brl(s.freight ?? 0)}</p><Button asChild variant="outline" size="sm" className="mt-2"><Link to={`/admin/pedidos/${s.source_order_id}`}>Ver pedido online</Link></Button></>}
                 {s.notes && <p className="text-xs text-slate-500 mt-1">{s.notes}</p>}
                 <Button variant="outline" size="sm" className="mt-2 mr-2" onClick={() => share(s)}><Share2 />Compartilhar</Button>
                 {s.cancelled ? <p className="text-xs text-red-600 font-semibold mt-1">Cancelada — estoque devolvido</p>
-                  : <button onClick={() => cancelSale(s)} className="text-xs text-red-600 font-semibold mt-2">Cancelar venda</button>}
+                  : !s.source_order_id && <button onClick={() => cancelSale(s)} className="text-xs text-red-600 font-semibold mt-2">Cancelar venda</button>}
               </li>
             ))}
           </ul>

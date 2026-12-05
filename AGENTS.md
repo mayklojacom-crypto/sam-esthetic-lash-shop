@@ -11,3 +11,5 @@
 - Brand/seasonal images live as real files in public/brand, not Lovable asset pointers; the owner hosts on Hostinger, where /__l5e asset URLs don't exist.
 - Online checkout uses Stripe Checkout (STRIPE_LIVE_API_KEY preferred, test key fallback) via create-stripe-checkout, priced by validated-payment; confirm-stripe-payment marks orders paid only from Stripe's session record (paid, BRL, exact amount), replacing Mercado Pago as the owner chose.
 - stripe-webhook trusts no payload: it re-fetches the event by id from Stripe and delegates to confirm-stripe-payment, so async Pix payments settle without a signing secret.
+- New approved orders enter pos_sales through an atomic trigger with unique source_order_id, snapshot prices, freight and one stock decrement; shortage is flagged without hiding paid revenue, and online entries cannot use counter cancellation because it is not a Stripe refund.
+- Admin sale alerts poll the HMAC-protected admin-pos endpoint, baseline on opening and deduplicate sale IDs; audio requires an explicit browser gesture and only operates while the panel is open.

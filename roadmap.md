@@ -1,4 +1,7 @@
 # Checkout improvements
+- [x] Registrar novas compras online pagas no caixa uma única vez, preservando totais e estoque; regra implantada e testada em banco isolado.
+- [x] Adicionar aviso sonoro e atualização do caixa enquanto o painel estiver aberto; 163 testes passaram e fluxo simulado conferido no celular/computador.
+- [ ] Conferir uma compra Stripe real entrando no caixa: depende de compra autorizada e acesso administrativo real; nenhum pedido real criado nos testes.
 - [x] Refazer composição de Natal/Ano Novo e aplicar a nova logo no cabeçalho, rodapé e favicon; conferir celular e desktop.
 - [x] Caixa: despesas por período, saldo e compartilhamento de rascunho/venda no WhatsApp; 149 testes passam, telas mobile verificadas com serviço simulado, acesso inválido rejeitado pelo servidor.
 - [ ] Caixa: conferir lançamento e leitura com sessão real da proprietária; bloqueado por ausência de acesso ao login administrativo nesta sessão (é preciso sair e entrar novamente para renovar a assinatura).
