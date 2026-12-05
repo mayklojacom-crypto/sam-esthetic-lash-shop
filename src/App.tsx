@@ -40,6 +40,7 @@ import AdminPOS from "./pages/admin/AdminPOS.tsx";
 import VisitorTracker from "./components/VisitorTracker.tsx";
 import CookieConsent from "./components/CookieConsent.tsx";
 import RouteTracker from "./components/RouteTracker.tsx";
+import SalesAlerts from "./components/admin/SalesAlerts.tsx";
 
 const queryClient = new QueryClient();
 
@@ -56,6 +57,7 @@ const App = () => (
             <CookieConsent />
             <RouteTracker />
             <DeliveryTickerBar />
+            <SalesAlerts />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/catalogo" element={<Catalog />} />

@@ -21,6 +21,7 @@ export type Database = {
           id: string
           password_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -49,6 +50,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           alt?: string
@@ -86,6 +88,7 @@ export type Database = {
           id: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           approved?: boolean
           author_name: string
@@ -129,6 +132,7 @@ export type Database = {
           updated_at: string
           views: number
         }
+        ComputedFields: never
         Insert: {
           content?: string
           cover_image?: string
@@ -176,6 +180,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -208,6 +213,7 @@ export type Database = {
           visit_count: number
           visit_date: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           visit_count?: number
@@ -226,18 +232,19 @@ export type Database = {
           customer_name: string
           customer_phone: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           notes: string
           status: Database["public"]["Enums"]["lead_status_enum"]
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_name: string
           customer_phone: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string
           status?: Database["public"]["Enums"]["lead_status_enum"]
           total?: number
@@ -248,7 +255,7 @@ export type Database = {
           customer_name?: string
           customer_phone?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string
           status?: Database["public"]["Enums"]["lead_status_enum"]
           total?: number
@@ -262,6 +269,7 @@ export type Database = {
           last_seen: string
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           last_seen?: string
@@ -284,7 +292,7 @@ export type Database = {
           customer_phone: string
           external_reference: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           order_status: Database["public"]["Enums"]["order_status_enum"] | null
           payment_id: string | null
           payment_status: string | null
@@ -293,6 +301,7 @@ export type Database = {
           tracking_code: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_address: string
@@ -302,7 +311,7 @@ export type Database = {
           customer_phone: string
           external_reference: string
           id?: string
-          items: Json
+          items: NonNullable<Json>
           order_status?: Database["public"]["Enums"]["order_status_enum"] | null
           payment_id?: string | null
           payment_status?: string | null
@@ -320,7 +329,7 @@ export type Database = {
           customer_phone?: string
           external_reference?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_status?: Database["public"]["Enums"]["order_status_enum"] | null
           payment_id?: string | null
           payment_status?: string | null
@@ -345,6 +354,7 @@ export type Database = {
           notes: string
           payment_method: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           cancelled?: boolean
@@ -380,23 +390,28 @@ export type Database = {
           created_at: string
           created_by: string
           discount: number
+          freight: number
           id: string
-          items: Json
+          items: NonNullable<Json>
           notes: string
           payment_method: string
+          source_order_id: string | null
           subtotal: number
           total: number
         }
+        ComputedFields: never
         Insert: {
           cancelled?: boolean
           cancelled_at?: string | null
           created_at?: string
           created_by?: string
           discount?: number
+          freight?: number
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string
           payment_method?: string
+          source_order_id?: string | null
           subtotal?: number
           total?: number
         }
@@ -406,14 +421,24 @@ export type Database = {
           created_at?: string
           created_by?: string
           discount?: number
+          freight?: number
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string
           payment_method?: string
+          source_order_id?: string | null
           subtotal?: number
           total?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "pos_sales_source_order_id_fkey"
+            columns: ["source_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       products: {
         Row: {
@@ -437,6 +462,7 @@ export type Database = {
           updated_at: string
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category?: string
@@ -488,6 +514,7 @@ export type Database = {
           peak_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           peak_count?: number
@@ -515,10 +542,12 @@ export type Database = {
           created_at: string
           created_by: string
           discount: number
+          freight: number
           id: string
-          items: Json
+          items: NonNullable<Json>
           notes: string
           payment_method: string
+          source_order_id: string | null
           subtotal: number
           total: number
         }
@@ -543,10 +572,12 @@ export type Database = {
           created_at: string
           created_by: string
           discount: number
+          freight: number
           id: string
-          items: Json
+          items: NonNullable<Json>
           notes: string
           payment_method: string
+          source_order_id: string | null
           subtotal: number
           total: number
         }
