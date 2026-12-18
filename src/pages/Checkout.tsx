@@ -10,13 +10,14 @@ import Header from '@/components/Header';
 import BottomNav from '@/components/BottomNav';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import DeliveryConsultation from '@/components/DeliveryConsultation';
 import CheckoutTotals from '@/components/CheckoutTotals';
 import SupportLink from '@/components/SupportLink';
 import PolicyLinks from '@/components/PolicyLinks';
 import { fetchRouteQuote } from '@/lib/routeQuote';
 import { useDelivery } from '@/contexts/DeliveryContext';
-import { canRequestPix, checkoutTotals, formatBRL } from '@/lib/checkoutRules';
+import { canRequestPix, checkoutTotals, formatBRL, NO_NUMBER } from '@/lib/checkoutRules';
 
 const checkoutSchema = z.object({
   name: z.string().trim().min(2, 'Nome é obrigatório').max(100),
@@ -105,6 +106,7 @@ const Checkout = () => {
   }, [form]);
 
   const pixAvailable = canRequestPix(delivery, form.number);
+  const noNumber = form.number.trim().toUpperCase() === NO_NUMBER;
   const displayTotal = serverPricing?.total ?? checkoutTotals(totalPrice, appliedCoupon?.discount || 0, delivery?.quote?.price ?? null).total;
   useEffect(() => { setServerPricing(null); setPixError(''); }, [items, appliedCoupon, delivery, form.number]);
 
@@ -453,7 +455,14 @@ const Checkout = () => {
                     {renderInput('street', 'Rua / Avenida', 'Nome da rua', <MapPin size={16} />, 'text', '', true)}
 
                     <div className="grid grid-cols-2 gap-4">
-                      {renderInput('number', 'Número', 'Nº', <span className="text-xs font-bold">Nº</span>)}
+                      <div>
+                        {renderInput('number', 'Número', 'Nº', <span className="text-xs font-bold">Nº</span>, 'text', '', noNumber)}
+                        <div className="flex items-center gap-2 mt-2">
+                          <Checkbox id="checkout-no-number" checked={noNumber}
+                            onCheckedChange={checked => updateField('number', checked === true ? NO_NUMBER : '')} />
+                          <label htmlFor="checkout-no-number" className="text-xs font-medium leading-none cursor-pointer">Sem número</label>
+                        </div>
+                      </div>
                       {renderInput('complement', 'Complemento', 'Apto, bloco...', <span className="text-xs">🏠</span>)}
                     </div>
 

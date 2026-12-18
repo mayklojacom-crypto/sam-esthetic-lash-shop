@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, MapPin, Pencil, RefreshCw, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useDelivery } from '@/contexts/DeliveryContext';
-import { FREE_FREIGHT_ABOVE, formatBRL, isServedCity, type LocalDelivery } from '@/lib/checkoutRules';
+import { FREE_FREIGHT_ABOVE, formatBRL, isServedCity, NO_NUMBER, type LocalDelivery } from '@/lib/checkoutRules';
 import { fetchRouteQuote } from '@/lib/routeQuote';
 
 export default function DeliveryConsultation({ productsTotal }: { productsTotal?: number } = {}) {
   const { delivery, selectDelivery } = useDelivery();
   const [cep, setCep] = useState(delivery?.address.cep || '');
   const [number, setNumber] = useState(delivery?.quote?.number || '');
+  const noNumber = number.trim().toUpperCase() === NO_NUMBER;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const request = useRef(0);
@@ -118,10 +120,15 @@ export default function DeliveryConsultation({ productsTotal }: { productsTotal?
                 value={cep.length > 5 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : cep}
                 onChange={e => { request.current += 1; setLoading(false); setError(''); setCep(e.target.value.replace(/\D/g, '').slice(0, 8)); }} />
             </div>
-            <div className="w-24 space-y-1">
+            <div className="w-28 space-y-1">
               <label htmlFor="delivery-number" className="block text-sm font-medium">Número</label>
-              <Input id="delivery-number" inputMode="numeric" placeholder="Nº" maxLength={10} value={number}
+              <Input id="delivery-number" inputMode="numeric" placeholder="Nº" maxLength={10} value={number} disabled={noNumber}
                 onChange={e => setNumber(e.target.value)} />
+              <div className="flex items-center gap-1.5 pt-1">
+                <Checkbox id="delivery-no-number" checked={noNumber}
+                  onCheckedChange={checked => { setNumber(checked === true ? NO_NUMBER : ''); setError(''); }} />
+                <label htmlFor="delivery-no-number" className="text-xs font-medium leading-none cursor-pointer">Sem número</label>
+              </div>
             </div>
           </div>
           <Button type="submit" disabled={loading} className="w-full">{loading ? <Loader2 className="animate-spin" /> : <Truck />} Calcular frete</Button>

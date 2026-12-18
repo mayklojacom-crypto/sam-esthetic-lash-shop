@@ -1,4 +1,6 @@
 # Checkout improvements
+- [ ] Liberar endereço “sem número” na consulta e na finalização, mantendo frete e pedido consistentes.
+- [ ] Restabelecer o cálculo de rotas: o Google Maps exige aceite dos termos de cobrança por uso na conexão.
 - [x] Registrar novas compras online pagas no caixa uma única vez, preservando totais e estoque; regra implantada e testada em banco isolado.
 - [x] Adicionar aviso sonoro e atualização do caixa enquanto o painel estiver aberto; 163 testes passaram e fluxo simulado conferido no celular/computador.
 - [ ] Conferir uma compra Stripe real entrando no caixa: depende de compra autorizada e acesso administrativo real; nenhum pedido real criado nos testes.

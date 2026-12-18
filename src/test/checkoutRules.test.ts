@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { canRequestPix, calculateLocalFreight, checkoutTotals, confirmedPurchase, formatBRL, freightForRoadRoute, isServedCity, LOCAL_FREIGHT_RULE, type RoadRouteResult } from '@/lib/checkoutRules';
+import { canRequestPix, calculateLocalFreight, checkoutTotals, confirmedPurchase, formatBRL, freightForRoadRoute, isServedCity, LOCAL_FREIGHT_RULE, NO_NUMBER, type RoadRouteResult } from '@/lib/checkoutRules';
 
 describe('owner-defined road-distance tariff', () => {
   it('uses the exact origin CEP', () => expect(LOCAL_FREIGHT_RULE.originCep).toBe('74963580'));
@@ -38,6 +38,14 @@ describe('local delivery', () => {
   it('blocks Pix without a signed quote', () => expect(canRequestPix({ ...delivery, quote: { ...delivery.quote, quoteToken: undefined } }, '10', 1000)).toBe(false));
   it('blocks Pix after quote expiry', () => expect(canRequestPix(delivery, '10', 2000)).toBe(false));
   it('blocks Pix after changing house number', () => expect(canRequestPix(delivery, '11', 1000)).toBe(false));
+  it('allows an explicitly marked no-number address with its matching signed quote', () => {
+    const noNumberDelivery = { ...delivery, quote: { ...delivery.quote, number: NO_NUMBER } };
+    expect(canRequestPix(noNumberDelivery, NO_NUMBER, 1000)).toBe(true);
+  });
+  it('still blocks an empty address number without the no-number option', () => {
+    const emptyNumberDelivery = { ...delivery, quote: { ...delivery.quote, number: '' } };
+    expect(canRequestPix(emptyNumberDelivery, '', 1000)).toBe(false);
+  });
   it('serves Goiânia in GO without a CEP prefix condition', () => expect(isServedCity('Goiânia', 'GO')).toBe(true));
   it('serves Aparecida de Goiânia in GO', () => expect(isServedCity('Aparecida de Goiania', 'GO')).toBe(true));
   it('rejects other municipalities', () => expect(isServedCity('Brasília', 'DF')).toBe(false));
