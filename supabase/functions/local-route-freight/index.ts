@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     if (!LOVABLE_API_KEY || !GOOGLE_MAPS_API_KEY) return json({ error: 'Cálculo de rota não configurado' }, 500);
     const body = await req.json().catch(() => ({}));
     const cep = String(body.cep ?? '').replace(/\D/g, '');
-    const number = String(body.number ?? '').replace(/[^\w\s-]/g, '').trim().slice(0, 10);
+    const number = String(body.number ?? '').replace(/[^\w\s/-]/g, '').trim().slice(0, 10);
     if (cep.length !== 8) return json({ error: 'CEP inválido' }, 400);
     const key = `${cep}|${number}`;
     const hit = cache.get(key);

@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, MapPin, Pencil, RefreshCw, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useDelivery } from '@/contexts/DeliveryContext';
-import { FREE_FREIGHT_ABOVE, formatBRL, isServedCity, type LocalDelivery } from '@/lib/checkoutRules';
+import { FREE_FREIGHT_ABOVE, formatBRL, isServedCity, NO_NUMBER, type LocalDelivery } from '@/lib/checkoutRules';
 import { fetchRouteQuote } from '@/lib/routeQuote';
 
 export default function DeliveryConsultation({ productsTotal }: { productsTotal?: number } = {}) {
   const { delivery, selectDelivery } = useDelivery();
   const [cep, setCep] = useState(delivery?.address.cep || '');
   const [number, setNumber] = useState(delivery?.quote?.number || '');
+  const noNumber = number.trim().toUpperCase() === NO_NUMBER;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const request = useRef(0);
@@ -36,7 +38,7 @@ export default function DeliveryConsultation({ productsTotal }: { productsTotal?
     if (!delivery) return;
     const current = delivery;
     setRefreshing(true);
-    const quote = await fetchRouteQuote(current.address.cep, number || current.quote?.number || '');
+    const quote = await fetchRouteQuote(current.address.cep, number || current.address.number || current.quote?.number || '');
     setRefreshing(false);
     if (quote) selectDelivery({ ...current, quote });
   };
@@ -63,7 +65,7 @@ export default function DeliveryConsultation({ productsTotal }: { productsTotal?
       }
       const next: LocalDelivery = {
         service: 'Entrega por aplicativo', price: null,
-        address: { cep: digits, street: address.logradouro || '', neighborhood: address.bairro || '', city: address.localidade, state: address.uf },
+        address: { cep: digits, number: numberArg, street: address.logradouro || '', neighborhood: address.bairro || '', city: address.localidade, state: address.uf },
       };
       const quote = await fetchRouteQuote(digits, numberArg);
       if (id !== request.current) return;
@@ -87,7 +89,7 @@ export default function DeliveryConsultation({ productsTotal }: { productsTotal?
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-2">
             <p className="text-sm min-w-0"><MapPin className="inline w-4 h-4 text-primary mr-1" />
-              {delivery.address.street && `${delivery.address.street}${delivery.quote?.number || number ? `, ${delivery.quote?.number || number}` : ''}, `}{delivery.address.neighborhood && `${delivery.address.neighborhood} — `}
+              {delivery.address.street && `${delivery.address.street}${delivery.address.number || delivery.quote?.number || number ? `, ${delivery.address.number || delivery.quote?.number || number}` : ''}, `}{delivery.address.neighborhood && `${delivery.address.neighborhood} — `}
               {delivery.address.city} / GO<br />CEP {delivery.address.cep.slice(0, 5)}-{delivery.address.cep.slice(5)}
             </p>
             <Button variant="ghost" size="sm" onClick={() => { selectDelivery(null); setError(''); }}><Pencil /> Editar</Button>
@@ -118,10 +120,15 @@ export default function DeliveryConsultation({ productsTotal }: { productsTotal?
                 value={cep.length > 5 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : cep}
                 onChange={e => { request.current += 1; setLoading(false); setError(''); setCep(e.target.value.replace(/\D/g, '').slice(0, 8)); }} />
             </div>
-            <div className="w-24 space-y-1">
+            <div className="w-28 space-y-1">
               <label htmlFor="delivery-number" className="block text-sm font-medium">Número</label>
-              <Input id="delivery-number" inputMode="numeric" placeholder="Nº" maxLength={10} value={number}
+              <Input id="delivery-number" inputMode="numeric" placeholder="Nº" maxLength={10} value={number} disabled={noNumber}
                 onChange={e => setNumber(e.target.value)} />
+              <div className="flex items-center gap-1.5 pt-1">
+                <Checkbox id="delivery-no-number" checked={noNumber}
+                  onCheckedChange={checked => { setNumber(checked === true ? NO_NUMBER : ''); setError(''); }} />
+                <label htmlFor="delivery-no-number" className="text-xs font-medium leading-none cursor-pointer">Sem número</label>
+              </div>
             </div>
           </div>
           <Button type="submit" disabled={loading} className="w-full">{loading ? <Loader2 className="animate-spin" /> : <Truck />} Calcular frete</Button>

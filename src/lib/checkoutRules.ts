@@ -7,6 +7,8 @@ export const normalizeCity = (value: string) =>
 export const isServedCity = (city: string, state: string) =>
   state.toUpperCase() === 'GO' && ['goiania', 'aparecida de goiania'].includes(normalizeCity(city));
 
+export const NO_NUMBER = 'S/N';
+
 export const LOCAL_FREIGHT_RULE = Object.freeze({
   originCep: '74963580',
   thresholdKm: 5,
@@ -42,6 +44,7 @@ export function freightForRoadRoute(address: DeliveryAddress, route: RoadRouteRe
 
 export interface DeliveryAddress {
   cep: string;
+  number?: string;
   street: string;
   neighborhood: string;
   city: string;
