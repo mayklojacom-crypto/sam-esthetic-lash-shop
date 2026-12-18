@@ -117,7 +117,7 @@ const Checkout = () => {
   useEffect(() => { if (quoteToken) track.addShippingInfo(analyticsItems, quoteToken); }, [quoteToken]);
 
   useEffect(() => {
-    if (delivery) setForm(prev => ({ ...prev, ...delivery.address, number: delivery.quote?.number || prev.number }));
+    if (delivery) setForm(prev => ({ ...prev, ...delivery.address, number: delivery.address.number ?? delivery.quote?.number ?? prev.number }));
     else setStep(0);
   }, [delivery]);
 

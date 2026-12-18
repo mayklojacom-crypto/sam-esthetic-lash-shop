@@ -38,7 +38,7 @@ export default function DeliveryConsultation({ productsTotal }: { productsTotal?
     if (!delivery) return;
     const current = delivery;
     setRefreshing(true);
-    const quote = await fetchRouteQuote(current.address.cep, number || current.quote?.number || '');
+    const quote = await fetchRouteQuote(current.address.cep, number || current.address.number || current.quote?.number || '');
     setRefreshing(false);
     if (quote) selectDelivery({ ...current, quote });
   };
@@ -65,7 +65,7 @@ export default function DeliveryConsultation({ productsTotal }: { productsTotal?
       }
       const next: LocalDelivery = {
         service: 'Entrega por aplicativo', price: null,
-        address: { cep: digits, street: address.logradouro || '', neighborhood: address.bairro || '', city: address.localidade, state: address.uf },
+        address: { cep: digits, number: numberArg, street: address.logradouro || '', neighborhood: address.bairro || '', city: address.localidade, state: address.uf },
       };
       const quote = await fetchRouteQuote(digits, numberArg);
       if (id !== request.current) return;
@@ -89,7 +89,7 @@ export default function DeliveryConsultation({ productsTotal }: { productsTotal?
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-2">
             <p className="text-sm min-w-0"><MapPin className="inline w-4 h-4 text-primary mr-1" />
-              {delivery.address.street && `${delivery.address.street}${delivery.quote?.number || number ? `, ${delivery.quote?.number || number}` : ''}, `}{delivery.address.neighborhood && `${delivery.address.neighborhood} — `}
+              {delivery.address.street && `${delivery.address.street}${delivery.address.number || delivery.quote?.number || number ? `, ${delivery.address.number || delivery.quote?.number || number}` : ''}, `}{delivery.address.neighborhood && `${delivery.address.neighborhood} — `}
               {delivery.address.city} / GO<br />CEP {delivery.address.cep.slice(0, 5)}-{delivery.address.cep.slice(5)}
             </p>
             <Button variant="ghost" size="sm" onClick={() => { selectDelivery(null); setError(''); }}><Pencil /> Editar</Button>

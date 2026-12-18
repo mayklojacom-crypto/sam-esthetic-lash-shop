@@ -44,6 +44,7 @@ export function freightForRoadRoute(address: DeliveryAddress, route: RoadRouteRe
 
 export interface DeliveryAddress {
   cep: string;
+  number?: string;
   street: string;
   neighborhood: string;
   city: string;
