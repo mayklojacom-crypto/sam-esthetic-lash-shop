@@ -62,11 +62,11 @@ const Index = () => {
         <meta property="og:title" content="Sam Esthetic — Materiais Premium para Lash Design e Nail Designer" />
         <meta property="og:description" content="Cílios, colas, pinças e acessórios profissionais. Entrega local em Goiânia e Aparecida — consulte frete e prazo." />
         <meta property="og:url" content="https://samestheticlash.shop/" />
-        <meta property="og:image" content="https://samestheticlash.shop/favicon.png" />
+        <meta property="og:image" content="https://samestheticlash.shop/share/sam.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Sam Esthetic — Materiais Premium para Lash Design" />
         <meta name="twitter:description" content="Materiais profissionais para Lash Design e Nail Designer. Entrega local em Goiânia e Aparecida de Goiânia — consulte frete e prazo." />
-        <meta name="twitter:image" content="https://samestheticlash.shop/favicon.png" />
+        <meta name="twitter:image" content="https://samestheticlash.shop/share/sam.jpg" />
       </Helmet>
       <Header />
 

@@ -48,7 +48,7 @@ const Vicya = lazy(() => import("./pages/Vicya"));
 
 function StoreExtras() {
   const { pathname } = useLocation();
-  if (/^\/vicya\/?$/i.test(pathname)) return null;
+  if (/^\/vicya(?:\/|$)/i.test(pathname)) return null;
   return <>
     <DeliveryTickerBar />
     <WhatsAppFloat />
@@ -72,7 +72,7 @@ const App = () => (
             <SalesAlerts />
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/vicya" element={<Suspense fallback={<p role="status" className="p-10 text-center">Carregando a linha Vicya…</p>}><Vicya /></Suspense>} />
+              <Route path="/vicya/:item?" element={<Suspense fallback={<p role="status" className="p-10 text-center">Carregando a linha Vicya…</p>}><Vicya /></Suspense>} />
               <Route path="/catalogo" element={<Catalog />} />
               <Route path="/catalogo/:categoria" element={<Catalog />} />
               <Route path="/produto/:slug" element={<ProductDetail />} />

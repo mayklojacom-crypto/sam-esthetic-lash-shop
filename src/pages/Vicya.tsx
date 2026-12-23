@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ProductShare, ShareMeta } from '@/components/ProductShare';
 import { ArrowDown, ArrowLeft, ArrowUpRight, BadgeCheck, ChevronRight, MessageCircle, Play, Plus, ShoppingBag, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import ResponsiveImage from '@/components/ResponsiveImage';
@@ -56,12 +56,16 @@ function Film({ index, hero = false }: { index: number; hero?: boolean }) {
 }
 
 function Product({ product }: { product: typeof vicyaProducts[number] }) {
+  const { item } = useParams();
+  const navigate = useNavigate();
+  const path = '/vicya/' + product.id;
   const [shade, setShade] = useState<typeof shades[number]>();
   const henna = product.id === 'henna';
   const picture = '/vicya/' + (henna ? shade?.id || 'medio' : product.id) + '.webp';
   const inquiry = consultVicya(product.name, shade?.name);
   return <article>
-    <Dialog.Root>
+    <Dialog.Root open={item === product.id}
+      onOpenChange={open => navigate(open ? path : '/vicya', { replace: true, preventScrollReset: true })}>
       <Dialog.Trigger className="v-tile" aria-label={'Ver detalhes de ' + product.name}>
         <ResponsiveImage width={720} height={720} src={picture} alt=""/>
         <span><Plus size={18}/></span>
@@ -83,6 +87,8 @@ function Product({ product }: { product: typeof vicyaProducts[number] }) {
             </fieldset>}
             <p className="v-price">Preço sugerido <strong>{formatBRL(product.price)}</strong></p>
             <Contact className="v-action" message={inquiry}><MessageCircle size={18}/> Consultar pelo WhatsApp</Contact>
+            <ProductShare name={product.name + ' Vicya'} path={path} label
+              className="mt-2 w-full flex items-center justify-center gap-2 text-sm font-medium min-h-11" />
           </div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -121,21 +127,17 @@ function Guide() {
 
 export default function Vicya() {
   const { totalItems } = useCart();
+  const { item } = useParams();
+  const selected = vicyaProducts.find(p => p.id === item);
   useEffect(() => {
     const section = document.getElementById(window.location.hash.slice(1));
     if (section) section.scrollIntoView();
     else window.scrollTo(0,0);
   }, []);
   return <div className="vicya">
-    <Helmet>
-      <title>Henna Vicya em Goiânia | Sam Esthetic, representante oficial</title>
-      <meta name="description" content="Conheça a linha profissional Vicya na Sam Esthetic em Goiânia. Consulte preços, tons de henna, fixador e removedor e veja como preparar a mistura."/>
-      <link rel="canonical" href="https://samestheticlash.shop/vicya"/>
-      <meta property="og:title" content="Henna Vicya · Sam Esthetic"/>
-      <meta property="og:description" content="Conheça o kit e os quatro tons de henna. Consulte a disponibilidade com a representante oficial em Goiânia."/>
-      <meta property="og:image" content="https://samestheticlash.shop/vicya/capa.webp"/>
-      <meta property="og:url" content="https://samestheticlash.shop/vicya"/>
-    </Helmet>
+    <ShareMeta path={selected ? '/vicya/' + selected.id : '/vicya'}
+      name={selected ? selected.name + ' Vicya' : 'Henna Vicya em Goiânia'}
+      description={selected?.description || 'Conheça a linha profissional, os tons de henna e o guia de aplicação com a Sam Esthetic, representante oficial Vicya.'} />
     <div className="v-strip"><BadgeCheck size={16}/> Sam Esthetic <span>·</span> Representante oficial Vicya</div>
     <header className="v-head">
       <nav className="v-width" aria-label="Navegação Vicya">

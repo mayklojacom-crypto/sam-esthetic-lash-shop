@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Vicya from '@/pages/Vicya';
 import VicyaBanner from '@/components/VicyaBanner';
@@ -10,16 +10,36 @@ import { consultVicya, shades, vicyaProducts, vicyaSearch } from '@/lib/vicya';
 
 vi.mock('@/contexts/CartContext', () => ({ useCart: () => ({totalItems:0}) }));
 vi.mock('@/lib/analytics', () => ({ track: { whatsappContact: vi.fn() } }));
-const renderVicya = () => render(<HelmetProvider><MemoryRouter><Vicya /></MemoryRouter></HelmetProvider>);
+const renderVicya = (path = '/vicya') => render(<HelmetProvider><MemoryRouter initialEntries={[path]}>
+  <Routes><Route path="/vicya/:item?" element={<Vicya />} /></Routes>
+</MemoryRouter></HelmetProvider>);
 
 describe('Vicya na Sam', () => {
   beforeEach(() => { vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); });
   afterEach(() => { vi.restoreAllMocks(); });
 
+  it('abre o kit no endereço compartilhado e copia o link quando não há compartilhamento nativo', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{writeText}});
+    try {
+      renderVicya('/vicya/box?foto=1');
+      const modal = within(screen.getByRole('dialog'));
+      expect(modal.getByRole('heading')).toHaveTextContent('Professional Box Henna');
+      fireEvent.click(modal.getByRole('button', {name:/Compartilhar Professional Box/}));
+      expect(writeText).toHaveBeenCalledWith('https://samestheticlash.shop/vicya/box?foto=1');
+      fireEvent.click(modal.getByRole('button', {name:'Fechar detalhes'}));
+      expect(screen.queryByRole('dialog')).toBeNull();
+    } finally {
+      if (original) Object.defineProperty(navigator,'clipboard',original);
+      else Reflect.deleteProperty(navigator,'clipboard');
+    }
+  });
+
   it('mostra o kit entre os destaques com preço sugerido e consulta pelo WhatsApp', () => {
     render(<MemoryRouter><VicyaBoxCard /></MemoryRouter>);
     const card = within(screen.getByRole('article'));
-    expect(card.getByRole('link', { name: /Vicya · Professional Box Henna/ })).toHaveAttribute('href', '/vicya#linha');
+    expect(card.getByRole('link', { name: /Vicya · Professional Box Henna/ })).toHaveAttribute('href', '/vicya/box');
     expect(card.getByText('Preço sugerido')).toBeVisible();
     expect(card.getByText(/54,90/)).toBeVisible();
     expect(card.getByRole('link', { name: /Consultar estoque/ })).toHaveAttribute('href', consultVicya('Professional Box Henna'));

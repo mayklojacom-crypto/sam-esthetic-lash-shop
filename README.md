@@ -44,6 +44,14 @@ O script agrupa pontos distintos do censo por CEP e exclui centros muito dispers
 
 O arquivo `supabase/functions/local-route-freight/cep.json` contém somente CEP → [código IBGE do município, metros]. A compilação disponibiliza o mesmo arquivo em `/frete-cep.json`. Fonte dos logradouros e rotas © [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright). A base derivada é disponibilizada sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Os pontos dos CEPs provêm do IBGE, CNEFE 2022.
 
+## Fotos ao compartilhar links
+
+O build consulta os produtos ativos com a chave pública e gera HTML por endereço em `dist/produto/<slug>/index.html` e `dist/vicya/<item>/index.html`. Os robôs de prévia recebem o nome, a descrição e uma foto JPEG sem executar o React. A página aberta pelo cliente continua a consultar preço e estoque no Supabase.
+
+Depois de cadastrar um produto ou mudar sua foto, nome ou descrição, publique um novo build para atualizar as prévias. A loja usa o primeiro arquivo da galeria. Para atualizar também as cópias de contingência no Git, rode `node --input-type=module -e "import {buildPreviews} from './scripts/product-previews.mjs'; await buildPreviews('public','production',true)"` e revise `scripts/share-products.json` e `public/share/`. Se a consulta falhar durante a compilação, a última lista salva é usada. O catálogo de venda independe dessa lista.
+
+Valide os itens da lista salva com `node scripts/check-previews.mjs` depois de `npm run build`. Use `node scripts/check-previews.mjs --live` para conferir as páginas e fotos já publicadas.
+
 ## Publicação e retorno
 
 A migração está no ramo `infra/supabase`. Ele remove a cópia programada do Git da conta anterior. A publicação acontece apenas após integrar a mudança em `main`. Até lá, o sistema anterior continua recebendo os dados.

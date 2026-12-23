@@ -2,7 +2,9 @@
   RewriteEngine On
   RewriteBase /
   RewriteRule ^index\.html$ - [L]
-  RewriteRule ^vicya/?$ /index.html [L,NC]
+  # Serve the same pre-rendered metadata to customers and link preview clients.
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^(vicya|(?:produto|vicya)/[a-zA-Z0-9_-]+)/?$ /$1/index.html [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]

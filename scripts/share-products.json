@@ -1,0 +1,350 @@
+[
+  {
+    "slug": "acqua-primer-cherry",
+    "name": "Acqua Primer Cherry para Cílios",
+    "description": "Acqua Primer Cherry para complementar a preparação dos cílios conforme as instruções do fabricante. Confira o modo de uso e a compatibilidade na embalagem. Evite con",
+    "image": "/products/acqua-primer-cherry.jpg"
+  },
+  {
+    "slug": "agitador-de-cola-color",
+    "name": "Agitador de Cola Color",
+    "description": "Praticidade para preparar o adesivo antes dos atendimentos. Agitador para homogeneizar a cola de extensão de cílios. Utilize conforme as orientações do fabricante do",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/agitador-de-cola-color-1786800821285.png"
+  },
+  {
+    "slug": "anel-50un-pacote",
+    "name": "Anel para Cola com Divisão — Pacote com 50 Unidades",
+    "description": "Organize a cola durante a aplicação com anéis descartáveis com divisão. Pacote com 50 unidades para reposição do material de atendimento. Descarte após o uso.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/anel-50un-pacote-1783626763306.webp"
+  },
+  {
+    "slug": "bruma-cherry",
+    "name": "Bruma Cherry para Cílios",
+    "description": "Complemente sua rotina de atendimento com a Bruma Cherry. Produto para cuidados com os cílios; siga as indicações de uso e precauções da embalagem.",
+    "image": "/products/bruma-cherry.jpg"
+  },
+  {
+    "slug": "cilios-3d-duplo",
+    "name": "Cílios 3D Duplo — Tamanho Individual",
+    "description": "Fios 3D Duplo para compor o mapeamento da extensão de cílios. Escolha o comprimento desejado entre as opções disponíveis. Produto de uso profissional; respeite a ava",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-3d-duplo-1783624122686.webp"
+  },
+  {
+    "slug": "cilios-4d-duplo",
+    "name": "Cílios Fadvan 4D Duplo — Mix e Tamanho Individual",
+    "description": "Organize o seu mapeamento com os cílios Fadvan 4D Duplo. Disponíveis em bandeja Mix e em comprimentos individuais. Selecione o modelo antes de adicionar ao carrinho.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-4d-duplo-1783623640100.webp"
+  },
+  {
+    "slug": "cilios-4d-mix",
+    "name": "Cílios Fadvan 4D — Mix",
+    "description": "Bandeja Mix de cílios Fadvan 4D para trabalhar diferentes comprimentos no mapeamento. Uma opção de reposição para técnicas de volume. Uso profissional, conforme aval",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-4d-mix-1783623773755.webp"
+  },
+  {
+    "slug": "cilios-5d-w-fadvan",
+    "name": "Cílios Fadvan W 5D — Tamanho Individual",
+    "description": "Cílios Fadvan W 5D em comprimentos individuais para organizar o mapeamento com precisão. Escolha o tamanho disponível que corresponde ao seu atendimento. Uso profiss",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-5d-w-fadvan-1783622694946.webp"
+  },
+  {
+    "slug": "cilios-5d-w-fadvan-mix-8-14",
+    "name": "Cílios Fadvan W 5D — Mix",
+    "description": "Bandeja Mix de cílios Fadvan W 5D para compor diferentes comprimentos no mapeamento de volume. Produto de uso profissional. Confira as especificações da embalagem an",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-5d-w-fadvan-mix-8-14-1783622867780.webp"
+  },
+  {
+    "slug": "cilios-5d-w-marrom-fadvan-mix",
+    "name": "Cílios Fadvan W 5D Marrom — Mix",
+    "description": "Cílios Fadvan W 5D na cor marrom, em bandeja Mix. Uma alternativa de cor para personalizar o acabamento da extensão. Uso profissional; escolha a técnica de acordo co",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-5d-w-marrom-fadvan-mix-1783624763968.webp"
+  },
+  {
+    "slug": "cilios-6d-dece-mars",
+    "name": "Cílios Decemars 6D — Tamanho Individual",
+    "description": "Cílios Decemars 6D em comprimentos individuais para a montagem do seu mapeamento de volume. Selecione o comprimento desejado. Produto para uso profissional.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-6d-dece-mars-1783623107346.webp"
+  },
+  {
+    "slug": "cilios-6d-dece-mars-mix",
+    "name": "Cílios Decemars 6D — Mix",
+    "description": "Bandeja Mix de cílios Decemars 6D para organizar os comprimentos utilizados nas técnicas de volume. Uso profissional; observe as especificações da embalagem e a aval",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-6d-dece-mars-mix-1783623317221.webp"
+  },
+  {
+    "slug": "cilios-decemars-5d-curvatura-d-individual",
+    "name": "Cílios Decemars 5D — Curvatura D — Tamanho Individual",
+    "description": "Cílios Decemars 5D em curvatura D, vendidos em comprimento individual. Escolha 9 mm ou 13 mm conforme o mapeamento da extensão. Produto para uso profissional; confir",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-decemars-5d-curvatura-d-individual-1790400000000.webp"
+  },
+  {
+    "slug": "cilios-fadvan-y-mix-8-14-curvatura-c",
+    "name": "Cílios Fadvan Y Mix 8–14 mm — Curvatura C",
+    "description": "Cílios Fadvan em fio Y, curvatura C, em bandeja mix de 8 a 14 mm. O formato Y ajuda a construir volume com aparência leve, e o mix de comprimentos facilita o mapeame",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-fadvan-y-mix-8-14-1790400300000.webp"
+  },
+  {
+    "slug": "cilios-maria-sasha-5d-m",
+    "name": "Cílios Maria Sasha 5D Curvatura M — Tamanho Individual",
+    "description": "Cílios Maria Sasha 5D com curvatura M, em comprimentos individuais de 8 mm e 9 mm. Escolha o tamanho para compor o mapeamento do seu atendimento. Produto de uso prof",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-maria-sasha-5d-m-1783624321073.webp"
+  },
+  {
+    "slug": "cilios-yy-brasileiro-dece-mars",
+    "name": "Cílios Decemars YY — Tamanho Individual",
+    "description": "Fios Decemars YY em comprimentos individuais para personalizar o mapeamento de extensão de cílios. Escolha o tamanho antes de adicionar ao carrinho. Uso profissional",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-yy-brasileiro-dece-mars-1783622478986.webp"
+  },
+  {
+    "slug": "cilios-yy-brasileiro-fadvan",
+    "name": "Cílios Fadvan YY — Tamanho Individual",
+    "description": "Fios Fadvan YY para compor o mapeamento da extensão de cílios. Selecione o comprimento disponível que corresponde ao seu atendimento. Uso profissional.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-yy-brasileiro-fadvan-1783623385928.webp"
+  },
+  {
+    "slug": "cilios-yy-fadvan-mix-8-12",
+    "name": "Cílios Fadvan YY — Mix",
+    "description": "Cílios Fadvan YY em bandeja Mix, para compor o mapeamento da extensão de cílios. Produto de uso profissional. Confira as características do modelo na embalagem.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-yy-fadvan-mix-8-12-1783623481336.webp"
+  },
+  {
+    "slug": "cilios-yy-marrom-fadvan-mix",
+    "name": "Cílios Fadvan YY Marrom — Mix",
+    "description": "Cílios Fadvan YY na cor marrom, em bandeja Mix. Personalize o acabamento da extensão com uma alternativa aos fios pretos. Produto para uso profissional.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-yy-marrom-fadvan-mix-1783624611411.webp"
+  },
+  {
+    "slug": "cilios-yy-u-mix-fadvan",
+    "name": "Cílios Fadvan YY-U — Mix",
+    "description": "Cílios Fadvan YY-U em bandeja Mix para compor o mapeamento profissional. Confira as especificações do modelo na embalagem e utilize conforme a técnica escolhida.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cilios-yy-u-mix-fadvan-1783623539337.webp"
+  },
+  {
+    "slug": "cola-cherry-aurora-3g",
+    "name": "Cola Cherry Aurora para Extensão de Cílios",
+    "description": "Adesivo Cherry Aurora para extensão de cílios de uso profissional. Confira a validade e siga as condições de aplicação e armazenamento indicadas na embalagem. Não ap",
+    "image": "/products/cola-cherry-aurora.jpg"
+  },
+  {
+    "slug": "cola-cherry-one-3g",
+    "name": "Cola Cherry One para Extensão de Cílios",
+    "description": "Adesivo Cherry One para aplicação profissional de extensão de cílios. Utilize conforme as instruções da embalagem e respeite as condições de uso e armazenamento do f",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cola-cherry-one-3g-1784168167035.webp"
+  },
+  {
+    "slug": "cola-hs-16",
+    "name": "Cola Elite Premium HS-16 para Extensão de Cílios",
+    "description": "Adesivo Elite Premium HS-16 para extensão de cílios. Para aplicação profissional, conforme as orientações do fabricante. Verifique validade, armazenamento e condiçõe",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cola-hs-16-1783783271131.png"
+  },
+  {
+    "slug": "cola-infinity-cherry",
+    "name": "Cola Cherry Infinity para Extensão de Cílios",
+    "description": "Adesivo Cherry Infinity para a rotina profissional de extensão de cílios. Observe as condições de temperatura e umidade, validade e armazenamento indicadas pelo fabr",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cola-infinity-cherry-1785613153555.png"
+  },
+  {
+    "slug": "cola-oxe",
+    "name": "Cola Ôxe para Extensão de Cílios",
+    "description": "Adesivo Ôxe para extensão de cílios de uso profissional. Confira a validade e as condições de temperatura, umidade e armazenamento indicadas pelo fabricante antes de",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cola-oxe-1784167626855.png"
+  },
+  {
+    "slug": "cola-salon-pro-16",
+    "name": "Cola Salon Pro Super Hair Bond Glue 30 SEC 30 mL",
+    "description": "Adesivo Salon Pro Super Hair Bond Glue 30 SEC, versão profissional para fixação de cabelo — indicada para perucas, apliques e próteses capilares, conforme o rótulo. ",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/cola-salon-pro-super-hair-bond-30sec-1790326200000.webp"
+  },
+  {
+    "slug": "colmeia-cola-pacote-10",
+    "name": "Colmeia para Cola — Pacote com 10 Unidades",
+    "description": "Colmeia (paleta flor) para cola de extensão de cílios — pacote com 10 unidades descartáveis. Os compartimentos em formato de pétala mantêm a gota de cola fresca por ",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/colmeia-cola-flor-rosa.webp"
+  },
+  {
+    "slug": "decemars-3d-w-mix-individual-007d-preto",
+    "name": "Cílios Decemars 3D W — Mix",
+    "description": "Bandeja Mix de cílios Decemars 3D W para compor o mapeamento profissional de extensão de cílios. Confira as especificações da embalagem e avalie os fios naturais ant",
+    "image": "/products/decemars-3d-w.jpg"
+  },
+  {
+    "slug": "escovinhas-pacote",
+    "name": "Escovinhas para Cílios — Pacote",
+    "description": "Escovinhas para pentear e organizar os cílios durante os cuidados e atendimentos. Apresentação em pacote. Utilize uma escovinha individual por cliente e mantenha os ",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/escovinhas-pacote-1783626711615.webp"
+  },
+  {
+    "slug": "espelho-de-mao-princesa",
+    "name": "Espelho de Mão Princesa",
+    "description": "Espelho de mão modelo Princesa, dourado com moldura trabalhada. Além de lindo para fotos do antes e depois, é perfeito para a cliente conferir o resultado do procedi",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/espelho-princesa-dourado.webp"
+  },
+  {
+    "slug": "espelho-precisao-borboleta",
+    "name": "Espelho de Precisão Borboleta",
+    "description": "Espelho de precisão em formato de borboleta, com cabo longo rosé. Ideal para conferir a simetria e o acabamento da extensão de cílios por baixo dos olhos durante o p",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/espelho-borboleta-rose.webp"
+  },
+  {
+    "slug": "espuma-soft-snow-cherry",
+    "name": "Shampoo para Cílios Cherry Soft Snow",
+    "description": "Espuma de limpeza Cherry Soft Snow para a rotina de higienização dos cílios. Utilize conforme as instruções da embalagem e evite contato direto com os olhos. Uma opç",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/espuma-soft-snow-cherry-1785612056251.png"
+  },
+  {
+    "slug": "finalizador-cherry",
+    "name": "Finalizador Cherry para Extensão de Cílios",
+    "description": "Finalizador Cherry para complementar a etapa final do atendimento de extensão de cílios. Siga o modo de uso, as precauções e as orientações de compatibilidade da emb",
+    "image": "/products/finalizador-cherry.jpg"
+  },
+  {
+    "slug": "fio-nagaraku-volume-russo-mix-007-d",
+    "name": "Fio Nagaraku Volume Russo Mix 0.07mm — Curvatura D",
+    "description": "Fio Nagaraku para volume russo, espessura 0.07 mm e curvatura D. Versão mix com variedade de tamanhos na mesma bandeja, para trabalhar volume com acabamento definido",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/fio-nagaraku-volume-russo-mix-007-d-1790400300000.jpg"
+  },
+  {
+    "slug": "fita-japonesa-branca",
+    "name": "Fita Japonesa Branca para Cílios",
+    "description": "Fita japonesa branca para auxiliar na organização do atendimento de extensão de cílios. Use conforme a indicação da embalagem e remova com cuidado, respeitando a sen",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/fita-japonesa-branca-1783625998329.webp"
+  },
+  {
+    "slug": "fita-micropore-branca",
+    "name": "Fita Micropore Branca",
+    "description": "Fita micropore branca para reposição do material de atendimento. Aplique e remova com cuidado, conforme a indicação do fabricante. Não reutilize após o uso.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/fita-micropore-branca-1783625921418.webp"
+  },
+  {
+    "slug": "fita-micropore-rosa",
+    "name": "Fita Micropore Rosa",
+    "description": "Fita micropore rosa para isolamento dos cílios inferiores durante a extensão. Suave com a pele, firme na fixação e fácil de remover sem desconforto. Item essencial n",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/fita-micropore-rosa.webp"
+  },
+  {
+    "slug": "fita-transpore-transparente",
+    "name": "Fita Transpore Transparente",
+    "description": "Fita transpore transparente para auxiliar na organização do procedimento. Observe as orientações do fabricante e a sensibilidade da pele na aplicação e remoção.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/fita-transpore-transparente-1783626082972.webp"
+  },
+  {
+    "slug": "higrometro",
+    "name": "Higrômetro — Medidor de Temperatura e Umidade",
+    "description": "Acompanhe a temperatura e a umidade do ambiente de atendimento com um higrômetro. Consulte a leitura do aparelho e compare com as condições recomendadas pelo fabrica",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/higrometro-1788698526075.png"
+  },
+  {
+    "slug": "lip-gloss-pacote",
+    "name": "Aplicadores Tipo Lip Gloss — Pacote",
+    "description": "Aplicadores descartáveis tipo lip gloss para auxiliar nos cuidados e procedimentos. Apresentação em pacote; não se trata de maquiagem. Utilize conforme o procediment",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/lip-gloss-pacote-1783626820371.webp"
+  },
+  {
+    "slug": "microbrush-pacote",
+    "name": "Microbrush — Aplicadores em Pacote",
+    "description": "Aplicadores microbrush para auxiliar na aplicação pontual de produtos durante o atendimento. Apresentação em pacote. Utilize conforme a indicação de cada produto e d",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/microbrush-pacote-1783626531289.webp"
+  },
+  {
+    "slug": "nano-mister",
+    "name": "Nano Mister",
+    "description": "Nano Mister – cura rápida da cola e mais retenção. Pulverizador de nano névoa que acelera a cura do adesivo e sela a aplicação, aumentando a retenção e reduzindo a s",
+    "image": "/products/nano-mister.jpg"
+  },
+  {
+    "slug": "pads-pacote",
+    "name": "Pads em Gel para Cílios — Pacote",
+    "description": "Pads em gel para auxiliar no isolamento dos cílios inferiores durante o atendimento. Apresentação em pacote. Posicione com cuidado, sem contato direto com os olhos, ",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/pads-pacote-1783626256357.webp"
+  },
+  {
+    "slug": "palito-com-algodao",
+    "name": "Palitos com Algodão — Pacote",
+    "description": "Palitos com algodão para auxiliar na aplicação e limpeza pontual durante o atendimento. Apresentação em pacote. Utilize conforme a finalidade e descarte após o uso.",
+    "image": "/products/palito-com-algodao.jpg"
+  },
+  {
+    "slug": "pinca-nagaraku-n04",
+    "name": "Pinça Nagaraku N-04 para Extensão de Cílios",
+    "description": "Pinça Nagaraku N-04 em aço inoxidável, com ponta curva em ângulo de 90° para manuseio de fios e montagem de leques. Complemente seu kit de extensão com uma ferrament",
+    "image": "/products/pinca-nagaraku-n04.jpg"
+  },
+  {
+    "slug": "pinca-nagaraku-n09",
+    "name": "Pinça Nagaraku N-09 para Extensão de Cílios",
+    "description": "Pinça Nagaraku N-09 em aço inoxidável, com ponta curva e fina para manuseio de fios na extensão de cílios. Uma opção para montagem de leques e organização do atendim",
+    "image": "/products/pinca-nagaraku-n09.jpg"
+  },
+  {
+    "slug": "pinca-nagaraku-nh12",
+    "name": "Pinça Nagaraku NH-12 para Extensão de Cílios",
+    "description": "Pinça Nagaraku NH-12 em aço inoxidável, modelo reto e perfurado para isolamento e separação dos cílios. Complemente seu kit de ferramentas profissionais. Higienize e",
+    "image": "/products/pinca-nagaraku-nh12.jpg"
+  },
+  {
+    "slug": "pinca-reta",
+    "name": "Pinça Reta",
+    "description": "Pinça Reta Profissional – a essencial do fio a fio. Pinça reta de precisão, perfeita para isolar os fios naturais e para a técnica clássica fio a fio. Básica, indisp",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/pinca-reta-1783625431205.webp"
+  },
+  {
+    "slug": "pincel-de-higienizacao",
+    "name": "Pincel de Limpeza para Cílios",
+    "description": "Pincel para auxiliar na higienização dos cílios com o produto de limpeza indicado para a região. Utilize com movimentos suaves e higienize o pincel conforme o protoc",
+    "image": "/products/pincel-higienizacao.jpg"
+  },
+  {
+    "slug": "pisseta",
+    "name": "Pisseta para Higienização",
+    "description": "Pisseta para auxiliar na aplicação e direcionamento de líquidos na rotina de higienização. Uma opção prática para organizar a bancada. Identifique o conteúdo e higie",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/pisseta-1783625698748.webp"
+  },
+  {
+    "slug": "pote-hermetico",
+    "name": "Pote Hermético para Armazenamento",
+    "description": "Pote hermético para organizar e armazenar os materiais do atendimento. Mantenha limpo e siga as condições de armazenamento recomendadas pelo fabricante de cada produ",
+    "image": "/products/pote-hermetico.jpg"
+  },
+  {
+    "slug": "primer-cherry",
+    "name": "Primer Cherry para Cílios",
+    "description": "Primer Cherry para a preparação dos cílios conforme a rotina profissional. Use de acordo com a indicação, as precauções e a compatibilidade descritas na embalagem. E",
+    "image": "/products/primer-cherry.jpg"
+  },
+  {
+    "slug": "pump",
+    "name": "Frasco Pump para Bancada Lash",
+    "description": "Frasco com válvula pump para auxiliar na organização e dosagem de líquidos na bancada. Identifique o produto armazenado e higienize conforme as orientações de uso.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/pump-1783625568822.jpg"
+  },
+  {
+    "slug": "removedor-fummix",
+    "name": "Removedor Funmix para Extensão de Cílios",
+    "description": "Removedor Funmix para auxiliar na remoção profissional de extensões de cílios. Siga rigorosamente as instruções da embalagem e evite contato com os olhos. Uso por pr",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/removedor-fummix-1783625124049.webp"
+  },
+  {
+    "slug": "tesourinha",
+    "name": "Tesourinha para Kit Lash",
+    "description": "Tesourinha para compor o kit de materiais da profissional. Utilize somente para a finalidade apropriada, mantenha o instrumento higienizado e armazene com segurança.",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/tesourinha-1783625863050.webp"
+  },
+  {
+    "slug": "tufinhos-40d",
+    "name": "Cílios em Tufos 40D",
+    "description": "Cílios em tufos Bella Moça 40D — volume médio para um olhar marcante e definido. Cartela com 14 fileiras em tamanhos variados (8 a 14 mm). Leves e confortáveis, com ",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/tufinhos-40d-bella-moca.webp"
+  },
+  {
+    "slug": "tufinhos-80d",
+    "name": "Cílios em Tufos 80D",
+    "description": "Cílios em tufos Bella Moça 80D — volume intenso e glamouroso. Cartela com 14 fileiras em tamanhos variados (8 a 14 mm). Fibras com efeito seda, leves e confortáveis,",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/tufinhos-80d-bella-moca.webp"
+  },
+  {
+    "slug": "ventilador",
+    "name": "Mini Ventilador para Atendimento Lash",
+    "description": "Mini ventilador para auxiliar a circulação de ar no atendimento. Prático para compor a bancada de trabalho. Utilize conforme as instruções do aparelho, sem substitui",
+    "image": "https://rluwmwgaipaigfdjxqdw.supabase.co/storage/v1/object/public/product-images/ventilador-1785612715729.png"
+  }
+]

@@ -8,7 +8,7 @@ import ResponsiveImage from './ResponsiveImage';
 export default function VicyaBoxCard() {
   return (
     <article className="flex flex-col min-w-0 bg-card rounded-2xl border border-border/75 shadow-sm group hover:shadow-card transition-shadow">
-      <Link to="/vicya#linha" className="p-2.5 pb-0 rounded-t-2xl">
+      <Link to="/vicya/box" className="p-2.5 pb-0 rounded-t-2xl">
         <div className="aspect-square overflow-hidden rounded-xl">
           <ResponsiveImage src="/vicya/capa-mobile.webp" alt="" width={900} height={600}
             className="w-full h-full object-cover motion-safe:transition-transform group-hover:scale-[1.04]" />

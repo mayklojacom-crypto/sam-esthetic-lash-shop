@@ -1,6 +1,7 @@
 import ResponsiveImage from '@/components/ResponsiveImage';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, ShoppingBag, Minus, Plus, Share2, Zap } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, Minus, Plus, Zap } from 'lucide-react';
+import { ProductShare, ShareMeta } from '@/components/ProductShare';
 import { pairings } from '@/lib/productSearch';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useProducts, useProductBySlug } from '@/hooks/useProducts';
@@ -152,6 +153,7 @@ const ProductDetail = () => {
 
   return (
     <div className="min-h-screen bg-background pb-44 md:pb-8">
+      <ShareMeta path={'/produto/' + product.slug} name={product.name} description={product.description || ''} />
       <Header />
 
       <div className="max-w-5xl mx-auto">
@@ -169,14 +171,8 @@ const ProductDetail = () => {
             >
               <ArrowLeft size={20} />
             </button>
-            <button
-              className="absolute top-4 right-4 glass p-2.5 rounded-full shadow-elevated md:hidden"
-              onClick={() => {
-                navigator.share?.({ title: product.name, url: window.location.href }).catch(() => {});
-              }}
-            >
-              <Share2 size={20} />
-            </button>
+            <ProductShare name={product.name} path={'/produto/' + product.slug}
+              className="absolute top-4 right-4 glass p-3 rounded-full shadow-elevated" />
             {discount && !outOfStock && (
               <span className="absolute bottom-6 left-4 md:top-4 md:left-4 md:bottom-auto gradient-accent text-white text-sm font-bold px-4 py-1.5 rounded-full shadow-md">
                 -{discount}% OFF
