@@ -7,9 +7,13 @@ export const shades = [
   { id: 'preto', name: 'Preto', color: '#201c1a' },
 ];
 
+export const vicyaBox = {
+  id: 'box', name: 'Professional Box Henna', price: 54.90, label: 'Kit profissional',
+  description: 'Henna, fixador, removedor, copinho e pazinha reunidos em um só kit.',
+};
+
 export const vicyaProducts = [
-  { id: 'box', name: 'Professional Box Henna', price: 54.90, label: 'Kit profissional',
-    description: 'Henna, fixador, removedor, copinho e pazinha reunidos em um só kit.' },
+  vicyaBox,
   { id: 'henna', name: 'Henna unitária', price: 32.90, label: '3 g · 4 tons',
     description: 'Escolha a tonalidade de henna para repor no seu estúdio.' },
   { id: 'removedor', name: 'Removedor', price: 28.90, label: '15 g',

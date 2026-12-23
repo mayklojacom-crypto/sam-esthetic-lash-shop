@@ -8,13 +8,14 @@ import { supabase } from '@/integrations/supabase/client';
 import whatsappIcon from '@/assets/whatsapp-icon.png';
 import HeroBannerCarousel from '@/components/HeroBannerCarousel';
 import VicyaBanner from '@/components/VicyaBanner';
+import VicyaBoxCard from '@/components/VicyaBoxCard';
 import { StoreSearch } from '@/components/StoreSearch';
 import ResponsiveImage from '@/components/ResponsiveImage';
 const samLogo = { url: '/brand/sam-logo.webp' };
 import { categories } from '@/data/products';
 import { useProducts } from '@/hooks/useProducts';
 import PolicyLinks from '@/components/PolicyLinks';
-import { CatalogEmpty, CatalogError, ProductGridSkeleton } from '@/components/CatalogStatus';
+import { CatalogError, ProductGridSkeleton } from '@/components/CatalogStatus';
 import ProductCard from '@/components/ProductCard';
 import Header from '@/components/Header';
 import BottomNav from '@/components/BottomNav';
@@ -31,7 +32,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { products, status: productsStatus, reload: reloadProducts } = useProducts();
   const available = products.filter(p => (p.stock ?? 0) > 0);
-  const featured = [...available.filter(p => p.featured), ...available.filter(p => !p.featured)].slice(0, 6);
+  const featured = [...available.filter(p => p.featured), ...available.filter(p => !p.featured)].slice(0, 5);
   const [blogPosts, setBlogPosts] = useState<any[]>([]);
 
   useEffect(() => {
@@ -99,10 +100,10 @@ const Index = () => {
             </div>
             {productsStatus === 'loading' && <ProductGridSkeleton count={4} />}
             {productsStatus === 'error' && <CatalogError onRetry={reloadProducts} />}
-            {productsStatus === 'ready' && featured.length === 0 && <CatalogEmpty title="Destaques em atualização" hint="Confira o catálogo." />}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3">
-              {featured.map((p, i) => <div key={p.id} className={i >= 4 ? 'hidden sm:grid lg:hidden' : 'grid min-w-0'}>
-                <ProductCard product={p} index={i} />
+              {productsStatus !== 'loading' && <VicyaBoxCard />}
+              {featured.map((p, i) => <div key={p.id} className={i >= 3 ? 'hidden sm:grid lg:hidden' : 'grid min-w-0'}>
+                <ProductCard product={p} index={i + 1} />
               </div>)}
             </div>
           </section>

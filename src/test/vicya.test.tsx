@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Vicya from '@/pages/Vicya';
 import VicyaBanner from '@/components/VicyaBanner';
+import VicyaBoxCard from '@/components/VicyaBoxCard';
 import { StoreSearch } from '@/components/StoreSearch';
 import { consultVicya, shades, vicyaProducts, vicyaSearch } from '@/lib/vicya';
 
@@ -14,6 +15,16 @@ const renderVicya = () => render(<HelmetProvider><MemoryRouter><Vicya /></Memory
 describe('Vicya na Sam', () => {
   beforeEach(() => { vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); });
   afterEach(() => { vi.restoreAllMocks(); });
+
+  it('mostra o kit entre os destaques com preço sugerido e consulta pelo WhatsApp', () => {
+    render(<MemoryRouter><VicyaBoxCard /></MemoryRouter>);
+    const card = within(screen.getByRole('article'));
+    expect(card.getByRole('link', { name: /Vicya · Professional Box Henna/ })).toHaveAttribute('href', '/vicya#linha');
+    expect(card.getByText('Preço sugerido')).toBeVisible();
+    expect(card.getByText(/54,90/)).toBeVisible();
+    expect(card.getByRole('link', { name: /Consultar estoque/ })).toHaveAttribute('href', consultVicya('Professional Box Henna'));
+    expect(card.queryByText(/Adicionar/)).toBeNull();
+  });
 
   it('abre a página pelo banner e pela busca, sem exigir itens cadastrados', () => {
     render(<MemoryRouter><VicyaBanner/><StoreSearch products={[]} /></MemoryRouter>);
