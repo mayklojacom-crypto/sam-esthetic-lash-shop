@@ -31,6 +31,9 @@ export const WhatsAppLeadModal = ({ open, onOpenChange, }: Props) => {
 
 
   const submit = async () => {
+    if (import.meta.env.DEV || import.meta.env.VITE_STORE_PREVIEW === '1') {
+      return toast.info('Prévia da loja. Nenhum contato foi enviado.');
+    }
     const trimmedName = name.trim();
     const digits = phone.replace(/\D/g, '');
     if (trimmedName.length < 2) return toast.error('Digite seu nome completo');

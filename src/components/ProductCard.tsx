@@ -1,111 +1,89 @@
-import ResponsiveImage from '@/components/ResponsiveImage';
-import { Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Product } from '@/data/products';
-import { useCart } from '@/contexts/CartContext';
+import { Link } from 'react-router-dom';
+import { Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import type { Product } from '@/data/products';
+import { useCart } from '@/contexts/CartContext';
+import { toggleProduct, useSavedProducts } from '@/hooks/useSavedProducts';
 import { formatBRL } from '@/lib/checkoutRules';
 import { track, toAnalyticsItem } from '@/lib/analytics';
+import ResponsiveImage from './ResponsiveImage';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 
-interface Props {
-  product: Product;
-  index?: number;
+export function FavoriteButton({ product }: { product: Product }) {
+  const active = useSavedProducts().includes(product.id);
+  return <button type="button" aria-label={(active ? 'Remover dos favoritos ' : 'Favoritar ') + product.name}
+    aria-pressed={active} className="grid place-items-center w-10 h-10 rounded-full bg-white/95 text-primary hover:bg-secondary"
+    onClick={() => {
+      if (!toggleProduct(product.id)) toast.error('Não foi possível salvar neste navegador.');
+      else toast.success(active ? 'Removido dos favoritos' : 'Salvo nos favoritos', {duration: 1300});
+    }}>
+    <Heart size={19} className={active ? 'text-accent fill-current' : ''} />
+  </button>;
 }
 
-const ProductCard = ({ product, index = 0 }: Props) => {
-  const navigate = useNavigate();
-  const { addItem } = useCart();
+interface Props { product: Product; index?: number }
+
+export default function ProductCard({ product, index = 0 }: Props) {
+  const { addItem, items } = useCart();
+  const [open, setOpen] = useState(false);
+  const [size, setSize] = useState('');
   const [qty, setQty] = useState(1);
-  const outOfStock = (product.stock ?? 999) <= 0;
-
-  const handleAdd = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (outOfStock) {
-      toast.error('Produto esgotado no momento 💔', { duration: 1500 });
-      return;
-    }
-    if (product.sizes && product.sizes.length > 0) {
-      // produtos com tamanho exigem ir à página
-      navigate(`/produto/${product.slug}`);
-      return;
-    }
-    for (let i = 0; i < qty; i += 1) addItem(product);
-    track.addToCart(toAnalyticsItem(product, qty));
-    toast.success(`${qty}x adicionado ao carrinho! 🛍️`, { duration: 1500 });
+  const available = product.stock ?? 100;
+  const remaining = Math.min(100, available - items.filter(i => i.product.id === product.id)
+    .reduce((n, item) => n + item.quantity, 0));
+  const sizes = product.sizes || [];
+  const discount = product.originalPrice && product.originalPrice > product.price
+    ? Math.round(100 * (1 - product.price / product.originalPrice)) : 0;
+  const path = '/produto/' + product.slug;
+  const add = () => {
+    if (remaining < qty || (sizes.length && !sizes.includes(size))) return;
+    for (let i = 0; i < qty; i++) addItem(product, size || undefined);
+    track.addToCart(toAnalyticsItem(product, qty, size || undefined));
+    toast.success(qty + ' × ' + product.name + (size ? ' · ' + size : '') + ' no carrinho', {duration: 1800});
+    setOpen(false);
+    setQty(1);
+    setSize('');
   };
-
-  const discount = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : null;
-
-  return (
-    <div
-      onClick={() => navigate(`/produto/${product.slug}`)}
-      className="group bg-card rounded-lg border border-border overflow-hidden shadow-sm hover:shadow-card transition-all duration-300 cursor-pointer opacity-0 animate-fade-in-up flex flex-col"
-      style={{ animationDelay: `${index * 0.06}s` }}
-    >
-      <div className="relative aspect-square bg-card overflow-hidden p-2">
-        <ResponsiveImage
-          src={product.image}
-          alt={product.name}
-          width={400}
-          height={400}
-          sizes="(min-width: 1024px) 240px, (min-width: 768px) 30vw, 50vw"
-          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-        {discount && !outOfStock && (
-          <span className="absolute top-2 left-2 bg-accent text-accent-foreground text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm">
-            -{discount}%
-          </span>
-        )}
-        {outOfStock && (
-          <div className="absolute inset-0 bg-foreground/35 flex items-center justify-center">
-            <span className="bg-card/95 text-foreground text-[11px] font-extrabold px-3 py-1.5 rounded-lg uppercase shadow">
-              Esgotado
-            </span>
-          </div>
-        )}
+  const action = 'mt-3 w-full min-h-11 px-1.5 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-[13px] font-semibold transition-colors flex items-center justify-center gap-1.5 disabled:bg-muted disabled:text-muted-foreground';
+  return <article className="relative flex flex-col min-w-0 bg-card rounded-2xl border border-border/75 shadow-sm group hover:shadow-card transition-shadow">
+    <Link to={path} className="p-2.5 pb-0 rounded-t-2xl">
+      <div className="aspect-square rounded-xl bg-white overflow-hidden">
+        <ResponsiveImage src={product.image} alt="" sizes="(min-width: 1024px) 225px, (min-width: 768px) 30vw, 50vw"
+          width={400} height={400} className="w-full h-full object-contain motion-safe:transition-transform group-hover:scale-[1.04]" />
       </div>
-      <div className="px-2.5 pb-2.5 pt-1 flex flex-col flex-1 text-center">
-        <h3 className="text-[12px] sm:text-[13px] font-medium text-foreground line-clamp-2 leading-snug min-h-[2.5rem]">
-          <Link to={`/produto/${product.slug}`} onClick={event => event.stopPropagation()}>
-            {product.name}
-          </Link>
-        </h3>
-        <div className="mt-1.5 min-h-[4.6rem]">
-          <div className="flex items-baseline justify-center gap-1 text-accent">
-            <span className="text-xl font-extrabold">{formatBRL(product.price)}</span>
-          </div>
-          {discount && product.originalPrice ? (
-            <p className="text-[10px] text-muted-foreground">
-              <span className="line-through">{formatBRL(product.originalPrice)}</span> · {discount}% de desconto
-            </p>
-          ) : (
-            <p className="text-[10px] text-muted-foreground">pagamento rápido e seguro</p>
-          )}
-          <p className="mt-1 text-[10px] text-foreground">
-            Frete calculado pelo CEP
-          </p>
-        </div>
-        <div className="mt-auto grid grid-cols-[68px_1fr] gap-1.5" onClick={event => event.stopPropagation()}>
-          <div className="grid grid-cols-3 h-9 border border-border rounded-md overflow-hidden bg-background">
-            <Button type="button" variant="ghost" size="icon" className="w-full h-full rounded-none p-0" aria-label="Diminuir quantidade" onClick={() => setQty(value => Math.max(1, value - 1))} disabled={outOfStock}>
-              <Minus size={12} />
-            </Button>
-            <span className="flex items-center justify-center text-xs font-semibold border-x border-border">{qty}</span>
-            <Button type="button" variant="ghost" size="icon" className="w-full h-full rounded-none p-0" aria-label="Aumentar quantidade" onClick={() => setQty(value => value + 1)} disabled={outOfStock}>
-              <Plus size={12} />
-            </Button>
-          </div>
-          <Button onClick={handleAdd} disabled={outOfStock} className="h-9 rounded-md bg-satin text-primary-foreground text-xs font-semibold hover:brightness-105">
-            {outOfStock ? 'Esgotado' : product.sizes?.length ? 'Escolher' : 'Adicionar'}
-          </Button>
-        </div>
-      </div>
+      <h3 className="mt-2.5 text-[13px] sm:text-sm font-semibold leading-snug text-foreground line-clamp-3 break-words">{product.name}</h3>
+    </Link>
+    <div className="absolute right-1 top-1"><FavoriteButton product={product} /></div>
+    {!!discount && available > 0 && <span className="absolute left-2 top-2 text-white bg-accent font-bold text-xs px-2 py-1 rounded-lg pointer-events-none">−{discount}%</span>}
+    <div className="mt-auto p-2.5 pt-2">
+      {!!discount && <del className="block text-xs text-muted-foreground">{formatBRL(product.originalPrice!)}</del>}
+      <p className="text-[19px] font-extrabold text-primary tracking-tight">{formatBRL(product.price)}</p>
+      {remaining <= 0 ? <button disabled className={action}>{available <= 0 ? 'Esgotado' : 'Limite no carrinho'}</button>
+        : sizes.length ? <Dialog open={open} onOpenChange={v => { setOpen(v); if (!v) {setSize(''); setQty(1);} }}>
+          <DialogTrigger className={action}>Escolher tamanho</DialogTrigger>
+          <DialogContent className="w-[calc(100%-2rem)] rounded-3xl max-h-[85dvh] overflow-y-auto p-5 sm:p-6">
+            <DialogTitle className="pr-7 text-lg leading-snug">{product.name}</DialogTitle>
+            <div className="flex items-center gap-4">
+              <ResponsiveImage src={product.image} alt="" width={84} height={84} sizes="84px" className="object-contain w-[84px] h-[84px]" />
+              <div><p className="text-primary text-xl font-bold">{formatBRL(product.price)}</p>
+                <Link to={path} className="text-sm underline underline-offset-4">Ver detalhes</Link></div>
+            </div>
+            <DialogDescription>Escolha o tamanho para adicionar ao carrinho.</DialogDescription>
+            <div className="flex flex-wrap gap-2">
+              {sizes.map(v => <button key={v} type="button" className="rounded-xl border text-sm font-semibold px-4 min-h-11 aria-pressed:bg-primary aria-pressed:text-white"
+                aria-pressed={v === size} onClick={() => setSize(v)}>{v}</button>)}
+            </div>
+            <div className="flex justify-between items-center text-sm font-semibold">Quantidade
+              <div className="flex items-center rounded-xl bg-secondary">
+                <button aria-label="Diminuir quantidade" className="p-3.5 disabled:opacity-40" disabled={qty <= 1} onClick={() => setQty(qty-1)}><Minus size={16}/></button>
+                <span className="min-w-7 text-center">{qty}</span>
+                <button aria-label="Aumentar quantidade" className="p-3.5 disabled:opacity-40" disabled={qty >= remaining} onClick={() => setQty(qty+1)}><Plus size={16}/></button>
+              </div>
+            </div>
+            <button className={action} disabled={!size || qty > remaining} onClick={add}>Adicionar · {formatBRL(qty * product.price)}</button>
+          </DialogContent>
+        </Dialog> : <button type="button" className={action} onClick={add}><ShoppingBag size={15}/>Adicionar</button>}
     </div>
-  );
-};
-
-export default ProductCard;
+  </article>;
+}

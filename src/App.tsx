@@ -92,7 +92,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             <WhatsAppFloat />
-            <ExitIntentPopup />
+            {!import.meta.env.DEV && import.meta.env.VITE_STORE_PREVIEW !== '1' && <ExitIntentPopup />}
           </BrowserRouter>
         </AdminAuthProvider>
         </DeliveryProvider>

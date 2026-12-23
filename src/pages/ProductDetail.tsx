@@ -1,14 +1,15 @@
 import ResponsiveImage from '@/components/ResponsiveImage';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, Minus, Plus, Share2, Zap } from 'lucide-react';
-import { useState, useMemo, useEffect } from 'react';
+import { pairings } from '@/lib/productSearch';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useProducts, useProductBySlug } from '@/hooks/useProducts';
 import { CatalogError } from '@/components/CatalogStatus';
 import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import Header from '@/components/Header';
 import BottomNav from '@/components/BottomNav';
-import ProductCard from '@/components/ProductCard';
+import ProductCard, { FavoriteButton } from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import { formatBRL } from '@/lib/checkoutRules';
 import { track, toAnalyticsItem } from '@/lib/analytics';
@@ -19,7 +20,8 @@ const ProductDetail = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { addItem } = useCart();
+  const { addItem, items } = useCart();
+  const sizeGroup = useRef<HTMLDivElement>(null);
   const [qty, setQty] = useState(1);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState('');
@@ -39,6 +41,8 @@ const ProductDetail = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     setSelectedImage('');
+    setSelectedSize(null);
+    setQty(1);
   }, [slug]);
 
   useEffect(() => {
@@ -104,17 +108,27 @@ const ProductDetail = () => {
   const galleryImages = Array.from(new Set([...(product.images || []), product.image].filter(Boolean))).slice(0, 3);
   const activeImage = selectedImage || galleryImages[0] || product.image;
 
+  const requiresSize = !!product.sizes?.length && !selectedSize;
+  const checkSelection = () => {
+    if (requiresSize) {
+      sizeGroup.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      sizeGroup.current?.querySelector('button')?.focus({preventScroll:true});
+      return false;
+    }
+    const inCart = items.filter(i => i.product.id === product.id).reduce((n, i) => n + i.quantity,0);
+    if (inCart + qty > (product.stock ?? 100)) {
+      toast.error('Quantidade maior que o estoque disponível. Confira seu carrinho.');
+      return false;
+    }
+    return true;
+  };
+  const together = pairings(products, [product, ...items.map(i => i.product)]);
   const handleAdd = () => {
     if (outOfStock) {
       toast.error('Produto esgotado no momento 💔', { duration: 2000 });
       return;
     }
-    if (product.sizes && !selectedSize) {
-      toast.error('Selecione o tamanho antes de adicionar! 📏', {
-        duration: 2000,
-      });
-      return;
-    }
+    if (!checkSelection()) return;
     for (let i = 0; i < qty; i++) addItem(product, selectedSize || undefined);
     track.addToCart(toAnalyticsItem(product, qty, selectedSize || undefined));
     toast.success(`${qty}x adicionado ao carrinho! 🛍️`, {
@@ -128,10 +142,7 @@ const ProductDetail = () => {
       toast.error('Produto esgotado no momento 💔', { duration: 2000 });
       return;
     }
-    if (product.sizes && !selectedSize) {
-      toast.error('Selecione o tamanho antes de comprar! 📏', { duration: 2000 });
-      return;
-    }
+    if (!checkSelection()) return;
     for (let i = 0; i < qty; i++) addItem(product, selectedSize || undefined);
     track.addToCart(toAnalyticsItem(product, qty, selectedSize || undefined));
     navigate('/checkout');
@@ -234,14 +245,15 @@ const ProductDetail = () => {
 
               <div className="h-px bg-border/60 my-4" />
 
+              <div className="flex items-center gap-1.5 mb-2 text-xs text-muted-foreground"><FavoriteButton product={product}/> Favoritos neste aparelho</div>
               {/* Size selector */}
               {product.sizes && product.sizes.length > 0 && (
-                <div>
+                <div ref={sizeGroup} role="group" aria-label="Tamanhos">
                   <span className="text-sm font-semibold text-foreground">Tamanho</span>
                   <div className="flex flex-wrap gap-2 mt-2">
                     {product.sizes.map(size => (
                       <button
-                        key={size}
+                        key={size} aria-pressed={selectedSize === size}
                         onClick={() => setSelectedSize(size)}
                         className={`px-4 py-2.5 rounded-xl text-sm font-bold border-2 transition-all duration-200 ${
                           selectedSize === size
@@ -306,7 +318,7 @@ const ProductDetail = () => {
                   ) : (
                     <>
                       <Zap size={18} fill="currentColor" />
-                      {isPromo ? `🔥 Garantir Oferta · ${promoLabel}` : 'Pedir Agora'}
+                      {requiresSize ? 'Escolher tamanho' : isPromo ? `🔥 Garantir Oferta · ${promoLabel}` : 'Pedir Agora'}
                     </>
                   )}
                 </Button>
@@ -326,12 +338,18 @@ const ProductDetail = () => {
           </div>
         </div>
 
+        {together.length > 0 && <section className="px-4 mt-8">
+          <h2 className="text-lg font-bold mb-3">Compre junto</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {together.map(p => <ProductCard key={p.id} product={p}/>)}
+          </div>
+        </section>}
         {/* Produtos Sugeridos */}
         {suggested.length > 0 && (
           <div className="px-4 mt-10">
             <h2 className="text-lg font-extrabold text-foreground mb-4">Você também pode gostar</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {suggested.map((p, i) => (
+              {suggested.filter(p => !together.includes(p)).map((p, i) => (
                 <ProductCard key={p.id} product={p} index={i} />
               ))}
             </div>
@@ -370,7 +388,7 @@ const ProductDetail = () => {
             ) : (
               <>
                 <Zap size={18} fill="currentColor" />
-                {isPromo ? (
+                {requiresSize ? 'Escolher tamanho' : isPromo ? (
                   <span className="flex flex-col leading-tight items-center">
                     <span>🔥 Garantir Oferta</span>
                     <span className="text-[10px] font-mono opacity-90">{promoLabel}</span>

@@ -1,3 +1,5 @@
+import FreightProgress from '@/components/FreightProgress';
+import ResponsiveImage from '@/components/ResponsiveImage';
 import { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, ShieldCheck, CreditCard, Loader2, Lock, MapPin, User, Phone, FileText, ChevronRight, Copy, Check, QrCode } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -10,14 +12,13 @@ import Header from '@/components/Header';
 import BottomNav from '@/components/BottomNav';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import DeliveryConsultation from '@/components/DeliveryConsultation';
 import CheckoutTotals from '@/components/CheckoutTotals';
 import SupportLink from '@/components/SupportLink';
 import PolicyLinks from '@/components/PolicyLinks';
 import { fetchRouteQuote } from '@/lib/routeQuote';
 import { useDelivery } from '@/contexts/DeliveryContext';
-import { canRequestPix, checkoutTotals, formatBRL, NO_NUMBER } from '@/lib/checkoutRules';
+import { canRequestPix, checkoutTotals, formatBRL } from '@/lib/checkoutRules';
 
 const checkoutSchema = z.object({
   name: z.string().trim().min(2, 'Nome é obrigatório').max(100),
@@ -57,6 +58,7 @@ const formatCEP = (value: string) => {
 
 // Cupons agora vêm do banco (tabela public.coupons) — validados em tempo real
 
+const preview = import.meta.env.DEV || import.meta.env.VITE_STORE_PREVIEW === '1';
 const CUSTOMER_KEY = 'sam-customer-data';
 
 const Checkout = () => {
@@ -64,7 +66,7 @@ const Checkout = () => {
   const { items, totalPrice, clearCart } = useCart();
   const [form, setForm] = useState(() => {
     try {
-      const saved = localStorage.getItem(CUSTOMER_KEY);
+      const saved = !preview && localStorage.getItem(CUSTOMER_KEY);
       if (saved) return JSON.parse(saved);
     } catch { /* ignore */ }
     return {
@@ -83,6 +85,7 @@ const Checkout = () => {
   const [pixError, setPixError] = useState('');
 
   // Coupon state
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number } | null>(null);
 
@@ -101,12 +104,13 @@ const Checkout = () => {
   // Persist customer data on every change
   useEffect(() => {
     try {
-      localStorage.setItem(CUSTOMER_KEY, JSON.stringify(form));
+      if (!preview) localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ ...form, cpf: '', notes: '' }));
     } catch { /* ignore */ }
   }, [form]);
 
   const pixAvailable = canRequestPix(delivery, form.number);
-  const noNumber = form.number.trim().toUpperCase() === NO_NUMBER;
+
+  const netProducts = serverPricing ? serverPricing.subtotal - serverPricing.discount : checkoutTotals(totalPrice, appliedCoupon?.discount || 0).productsTotal;
   const displayTotal = serverPricing?.total ?? checkoutTotals(totalPrice, appliedCoupon?.discount || 0, delivery?.quote?.price ?? null).total;
   useEffect(() => { setServerPricing(null); setPixError(''); }, [items, appliedCoupon, delivery, form.number]);
 
@@ -123,7 +127,9 @@ const Checkout = () => {
 
   const applyCoupon = async () => {
     const code = couponInput.trim().toUpperCase();
-    if (!code) return;
+    if (!code || checkingCoupon || loadingMP) return;
+    setCheckingCoupon(true);
+    try {
     const { data, error } = await (supabase as any)
       .from('coupons')
       .select('code, discount_percent')
@@ -138,6 +144,7 @@ const Checkout = () => {
     setAppliedCoupon({ code: data.code, discount });
     toast.success(`Cupom ${data.code} aplicado! Você economizou ${(discount * 100).toFixed(0)}% 🎉`);
     setCouponInput('');
+    } catch { toast.error('Tente aplicar o cupom de novo.'); } finally { setCheckingCoupon(false); }
   };
 
 
@@ -232,6 +239,7 @@ const Checkout = () => {
       });
       if (Object.keys(fieldErrors).length > 0) {
         setErrors(fieldErrors);
+        document.getElementById('checkout-' + Object.keys(fieldErrors)[0])?.focus();
         return false;
       }
     }
@@ -247,6 +255,7 @@ const Checkout = () => {
   };
 
   const handlePixPayment = async () => {
+    if (checkingCoupon) return;
     if (!delivery) {
       setStep(0);
       toast.error('Informe o CEP de entrega para continuar.');
@@ -263,14 +272,18 @@ const Checkout = () => {
       const quote = await fetchRouteQuote(delivery.address.cep, data.number);
       setQuoting(false);
       if (quote?.quoteToken) {
-        selectDelivery({ ...delivery, quote });
-        toast.success(`Frete calculado: ${formatBRL(quote.price)}. Confira o total e toque em Ir para o pagamento.`);
+        selectDelivery({ ...delivery, address: { ...delivery.address, number: data.number }, quote });
+        toast.success(`Frete calculado: ${formatBRL(checkoutTotals(totalPrice, appliedCoupon?.discount || 0, quote.price).freight ?? quote.price)}. Confira o total e toque em Ir para o pagamento.`);
       } else {
         setPixError('Ainda não conseguimos calcular o frete deste endereço. Seus dados estão salvos: tente novamente em instantes. Nenhum valor foi cobrado.');
       }
       return;
     }
 
+    if (preview) {
+      setPixError('Prévia da loja. O pagamento está desativado e nenhum pedido foi criado.');
+      return;
+    }
     setLoadingMP(true);
     setPixError('');
     try {
@@ -345,6 +358,86 @@ const Checkout = () => {
     if (errors[field]) setErrors(prev => ({ ...prev, [field]: '' }));
   };
 
+  const summary = (
+    <div className="mt-4">
+            <div className="bg-card rounded-2xl border border-border p-5 shadow-sm ">
+              <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+                Resumo do pedido
+              </h3>
+
+              <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+                {items.map(i => {
+                  const key = i.selectedSize ? `${i.product.id}__${i.selectedSize}` : i.product.id;
+                  return (
+                    <div key={key} className="flex gap-3 items-center">
+                      <ResponsiveImage sizes="48px" width={48} height={48} src={i.product.image} alt={i.product.name} className="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-border" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium text-foreground line-clamp-1">{i.product.name}</p>
+                        {i.selectedSize && <p className="text-[10px] text-muted-foreground">Tam: {i.selectedSize}</p>}
+                        <p className="text-xs text-muted-foreground">Qtd: {i.quantity}</p>
+                      </div>
+                      <span className="text-sm font-bold text-foreground whitespace-nowrap">
+                        {formatBRL(i.product.price * i.quantity)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Cupom */}
+              <div className="border-t border-border mt-4 pt-4">
+                {appliedCoupon ? (
+                  <div className="flex items-center justify-between bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg px-3 py-2">
+                    <div>
+                      <p className="text-xs font-bold text-green-700 dark:text-green-400">✓ {appliedCoupon.code}</p>
+                      <p className="text-[10px] text-muted-foreground">{(appliedCoupon.discount * 100).toFixed(0)}% de desconto aplicado</p>
+                    </div>
+                    <Button
+                      disabled={loadingMP} onClick={() => setAppliedCoupon(null)}
+                      variant="ghost" className="text-xs text-destructive font-semibold hover:underline"
+                    >
+                      Remover
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      aria-label="Cupom de desconto" placeholder="Cupom de desconto"
+                      value={couponInput}
+                      onChange={e => setCouponInput(e.target.value.toUpperCase())}
+                      onKeyDown={e => e.key === 'Enter' && applyCoupon()}
+                      className="min-w-0 flex-1 bg-background rounded-lg px-3 py-2 text-base text-foreground border border-border outline-none focus:border-primary uppercase font-bold tracking-wider"
+                    />
+                    <Button
+                      disabled={checkingCoupon || loadingMP || !couponInput.trim()} onClick={applyCoupon}
+                      className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-xs font-bold hover:bg-primary/90 transition-all"
+                    >
+                      Aplicar
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-4"><FreightProgress total={netProducts} quoted={pixAvailable} /></div>
+              <CheckoutTotals subtotal={serverPricing?.subtotal ?? totalPrice} discountRate={serverPricing ? (serverPricing.subtotal ? serverPricing.discount / serverPricing.subtotal : 0) : appliedCoupon?.discount || 0} freight={serverPricing?.freight ?? delivery?.price ?? null} estimate={delivery?.quote?.price ?? null} />
+
+              {/* Trust badges */}
+              <div className="mt-4 pt-4 border-t border-border space-y-2">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <ShieldCheck size={14} className="text-primary flex-shrink-0" />
+                  <span className="text-[11px] font-medium">Pagamento processado pelo Stripe</span>
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Lock size={14} className="text-primary flex-shrink-0" />
+                  <span className="text-[11px] font-medium">Conexão segura (HTTPS)</span>
+                </div>
+                <PolicyLinks className="pt-2 !justify-start" />
+              </div>
+            </div>
+          </div>
+  );
+
   const renderInput = (field: string, label: string, placeholder: string, icon: React.ReactNode, type = 'text', className = '', disabled = false) => (
     <div className={className} key={field}>
       <label htmlFor={`checkout-${field}`} className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
@@ -356,16 +449,21 @@ const Checkout = () => {
         </div>
         <input
           id={`checkout-${field}`}
-          type={type}
+          name={field}
+          type={field === 'phone' ? 'tel' : type}
+          autoComplete={({ name:'name', phone:'tel', email:'email', complement:'address-line2', street:'address-line1' } as Record<string,string>)[field] || 'off'}
+          inputMode={field === 'cpf' ? 'numeric' : undefined}
+          aria-invalid={!!errors[field]}
+          aria-describedby={errors[field] ? 'error-' + field : undefined}
           placeholder={placeholder}
           value={form[field as keyof typeof form]}
           onChange={e => updateField(field, e.target.value)}
           disabled={disabled}
-          className="w-full bg-background rounded-xl pl-11 pr-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none border border-border focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all duration-200 font-medium disabled:opacity-60"
+          className="w-full bg-background rounded-xl pl-11 pr-4 py-3 text-base text-foreground placeholder:text-muted-foreground/50 outline-none border border-border focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all duration-200 font-medium disabled:opacity-60"
         />
       </div>
       {errors[field] && (
-        <p className="text-xs text-destructive mt-1 font-medium">{errors[field]}</p>
+        <p id={"error-" + field} role="alert" className="text-xs text-destructive mt-1 font-medium">{errors[field]}</p>
       )}
     </div>
   );
@@ -374,24 +472,25 @@ const Checkout = () => {
     <div className="min-h-screen bg-background pb-24 md:pb-8">
       <Header />
 
-      <div className="max-w-5xl mx-auto px-4 mt-4">
-        <Button variant="ghost" onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-sm text-muted-foreground mb-4 font-medium hover:text-foreground transition-colors">
+      <div className="max-w-2xl mx-auto px-4 mt-4">
+        <Button variant="ghost" onClick={() => step === 2 ? setStep(1) : step === 1 ? setStep(0) : navigate('/carrinho')} className="flex items-center gap-1.5 text-sm text-muted-foreground mb-4 font-medium hover:text-foreground transition-colors">
           <ArrowLeft size={16} /> Voltar
         </Button>
 
-        <div className="flex flex-wrap gap-3 mb-6 text-sm font-semibold text-muted-foreground" aria-label="Etapas do checkout">
-          <span className={step === 0 ? 'text-primary' : ''}>1 · Entrega e valores</span>
-          <span className={step === 1 ? 'text-primary' : ''}>2 · Seus dados</span>
-          <span className={step === 2 ? 'text-primary' : ''}>3 · Finalização</span>
-        </div>
-
-        <div className="md:grid md:grid-cols-[1fr_380px] md:gap-6">
+        <ol className="flex gap-2 mb-4 text-sm font-semibold text-muted-foreground" aria-label="Etapas do checkout">
+          {['Entrega', 'Dados', 'Pagamento'].map((label, index) =>
+            <li className={'flex-1 text-center text-xs sm:text-sm border-b-2 pb-3 ' + (step >= index ? 'border-primary text-primary' : 'border-border')}
+              key={label} aria-current={step === index ? 'step' : undefined}>
+              <button disabled={index >= step} className="py-1" onClick={() => setStep(index as 0|1|2)}>{index + 1}. {label}</button>
+            </li>)}
+        </ol>
+        <div className="min-w-0">
           {/* Left Column - Form */}
           <div className="space-y-5">
-            <DeliveryConsultation productsTotal={checkoutTotals(totalPrice, appliedCoupon?.discount || 0).productsTotal} />
+            <DeliveryConsultation productsTotal={netProducts} />
             {step === 0 && <>
-              <CheckoutTotals subtotal={totalPrice} discountRate={appliedCoupon?.discount || 0} freight={delivery?.price ?? null} estimate={delivery?.quote?.price ?? null} />
-              <Button className="w-full" disabled={!delivery} onClick={() => setStep(1)}>Continuar com meus dados <ChevronRight /></Button>
+              {summary}
+              <Button className="w-full min-h-12" disabled={!delivery || checkingCoupon} onClick={() => { setStep(1); window.scrollTo(0,0); }}>Continuar com meus dados <ChevronRight /></Button>
             </>}
             {step === 1 && (
               <div className="bg-card rounded-2xl border border-border p-5 md:p-6 shadow-sm animate-fade-in">
@@ -402,7 +501,7 @@ const Checkout = () => {
 
                 <div className="space-y-4">
                   {renderInput('name', 'Nome completo', 'Seu nome completo', <User size={16} />)}
-                  
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {renderInput('cpf', 'CPF', '000.000.000-00', <FileText size={16} />)}
                     {renderInput('phone', 'Telefone / WhatsApp', '(00) 00000-0000', <Phone size={16} />)}
@@ -413,7 +512,7 @@ const Checkout = () => {
 
                 <Button
                   onClick={() => {
-                    if (validateStep1()) setStep(2);
+                    if (validateStep1()) { setStep(2); window.scrollTo(0,0); }
                   }}
                   className="w-full mt-6 bg-primary text-primary-foreground py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all text-sm"
                 >
@@ -450,24 +549,7 @@ const Checkout = () => {
                   </h2>
 
                   <div className="space-y-4">
-                    <p className="text-sm text-muted-foreground">{delivery?.address.city} / GO · CEP {delivery?.address.cep}</p>
-
-                    {renderInput('street', 'Rua / Avenida', 'Nome da rua', <MapPin size={16} />, 'text', '', true)}
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        {renderInput('number', 'Número', 'Nº', <span className="text-xs font-bold">Nº</span>, 'text', '', noNumber)}
-                        <div className="flex items-center gap-2 mt-2">
-                          <Checkbox id="checkout-no-number" checked={noNumber}
-                            onCheckedChange={checked => updateField('number', checked === true ? NO_NUMBER : '')} />
-                          <label htmlFor="checkout-no-number" className="text-xs font-medium leading-none cursor-pointer">Sem número</label>
-                        </div>
-                      </div>
-                      {renderInput('complement', 'Complemento', 'Apto, bloco...', <span className="text-xs">🏠</span>)}
-                    </div>
-
-                    {renderInput('neighborhood', 'Bairro', 'Seu bairro', <MapPin size={16} />, 'text', '', true)}
-
+                    {renderInput('complement', 'Complemento (opcional)', 'Apto, bloco...', <span className="text-xs">🏠</span>)}
                   </div>
                 </div>
 
@@ -485,6 +567,7 @@ const Checkout = () => {
                   />
                 </div>
 
+                {summary}
                 {/* Payment Section */}
                 <div className="bg-card rounded-2xl border border-border p-5 md:p-6 shadow-sm animate-fade-in">
                   <h2 className="text-base font-bold text-foreground flex items-center gap-2 mb-5">
@@ -492,6 +575,7 @@ const Checkout = () => {
                     Forma de Pagamento
                   </h2>
 
+                  {preview && <p className="p-3 rounded-xl mb-3 bg-secondary text-sm text-primary">Prévia sem cobrança. Nenhum pedido será criado.</p>}
                   {/* Pix QR Code Display */}
                   {pixData && pixStatus === 'pending' ? (
                     <div className="space-y-4">
@@ -547,11 +631,11 @@ const Checkout = () => {
                     <div className="space-y-3">
                       <Button
                         onClick={handlePixPayment}
-                        disabled={loadingMP || quoting}
+                        disabled={loadingMP || quoting || checkingCoupon}
                         className="w-full bg-primary text-primary-foreground py-3.5 rounded-xl font-bold flex items-center justify-center gap-2.5 hover:brightness-110 transition-all text-sm disabled:opacity-60"
                       >
                         {loadingMP || quoting ? <Loader2 size={18} className="animate-spin" /> : <QrCode size={18} />}
-                        {loadingMP ? 'Abrindo pagamento...' : quoting ? 'Calculando frete...' : pixAvailable ? `Ir para o pagamento${displayTotal !== null ? ` · ${formatBRL(displayTotal)}` : ''}` : 'Calcular frete e continuar'}
+                        {loadingMP ? 'Abrindo pagamento...' : quoting ? 'Calculando frete...' : pixAvailable ? preview ? 'Simular pagamento' : `Ir para o pagamento${displayTotal !== null ? ` · ${formatBRL(displayTotal)}` : ''}` : 'Calcular frete e continuar'}
                       </Button>
 
                       <p className="text-[11px] text-muted-foreground text-center">
@@ -567,83 +651,7 @@ const Checkout = () => {
             )}
           </div>
 
-          {/* Right Column - Order Summary (always visible) */}
-          <div className="mt-5 md:mt-0">
-            <div className="bg-card rounded-2xl border border-border p-5 shadow-sm md:sticky md:top-24">
-              <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
-                🧾 Resumo do Pedido
-              </h3>
-              
-              <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
-                {items.map(i => {
-                  const key = i.selectedSize ? `${i.product.id}__${i.selectedSize}` : i.product.id;
-                  return (
-                    <div key={key} className="flex gap-3 items-center">
-                      <img src={i.product.image} alt={i.product.name} className="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-border" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-medium text-foreground line-clamp-1">{i.product.name}</p>
-                        {i.selectedSize && <p className="text-[10px] text-muted-foreground">Tam: {i.selectedSize}</p>}
-                        <p className="text-xs text-muted-foreground">Qtd: {i.quantity}</p>
-                      </div>
-                      <span className="text-sm font-bold text-foreground whitespace-nowrap">
-                        {formatBRL(i.product.price * i.quantity)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
 
-              {/* Cupom */}
-              <div className="border-t border-border mt-4 pt-4">
-                {appliedCoupon ? (
-                  <div className="flex items-center justify-between bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg px-3 py-2">
-                    <div>
-                      <p className="text-xs font-bold text-green-700 dark:text-green-400">✓ {appliedCoupon.code}</p>
-                      <p className="text-[10px] text-muted-foreground">{(appliedCoupon.discount * 100).toFixed(0)}% de desconto aplicado</p>
-                    </div>
-                    <Button
-                      onClick={() => setAppliedCoupon(null)}
-                      className="text-xs text-destructive font-semibold hover:underline"
-                    >
-                      Remover
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Cupom de desconto"
-                      value={couponInput}
-                      onChange={e => setCouponInput(e.target.value.toUpperCase())}
-                      onKeyDown={e => e.key === 'Enter' && applyCoupon()}
-                      className="flex-1 bg-background rounded-lg px-3 py-2 text-xs text-foreground border border-border outline-none focus:border-primary uppercase font-bold tracking-wider"
-                    />
-                    <Button
-                      onClick={applyCoupon}
-                      className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-xs font-bold hover:bg-primary/90 transition-all"
-                    >
-                      Aplicar
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              <CheckoutTotals subtotal={serverPricing?.subtotal ?? totalPrice} discountRate={serverPricing ? (serverPricing.subtotal ? serverPricing.discount / serverPricing.subtotal : 0) : appliedCoupon?.discount || 0} freight={serverPricing?.freight ?? delivery?.price ?? null} estimate={delivery?.quote?.price ?? null} />
-
-              {/* Trust badges */}
-              <div className="mt-4 pt-4 border-t border-border space-y-2">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <ShieldCheck size={14} className="text-primary flex-shrink-0" />
-                  <span className="text-[11px] font-medium">Pagamento processado pelo Stripe</span>
-                </div>
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <Lock size={14} className="text-primary flex-shrink-0" />
-                  <span className="text-[11px] font-medium">Conexão segura (HTTPS)</span>
-                </div>
-                <PolicyLinks className="pt-2 !justify-start" />
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 

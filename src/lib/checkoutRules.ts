@@ -1,3 +1,5 @@
+import { FREE_FREIGHT_ABOVE_CENTS } from '../../supabase/functions/_shared/payment-pricing';
+
 export const formatBRL = (value: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
@@ -69,12 +71,19 @@ export function canRequestPix(delivery: LocalDelivery | null, number: string, no
 }
 
 /** Owner rule: free delivery strictly ABOVE this products total (after discount); same value as server payment-pricing. */
-export const FREE_FREIGHT_ABOVE = 270;
+export const FREE_FREIGHT_ABOVE = FREE_FREIGHT_ABOVE_CENTS / 100;
+
+export function freightProgress(productsTotal: number) {
+  const cents = Math.max(0, Math.round(productsTotal * 100));
+  const target = FREE_FREIGHT_ABOVE_CENTS + 1;
+  return { missing: Math.max(0, target - cents) / 100, percent: Math.min(100, 100 * cents / target) };
+}
 
 export function checkoutTotals(subtotal: number, discountRate = 0, freight: number | null = null) {
   const round = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
-  const discount = round(subtotal * discountRate);
-  const productsTotal = round(subtotal - discount);
+  const cents = Math.round(subtotal * 100);
+  const discount = Math.round(cents * Math.round(discountRate * 10000) / 10000) / 100;
+  const productsTotal = round(cents / 100 - discount);
   const routeFreight = freight !== null && Number.isFinite(freight) && freight >= 0 ? round(freight) : null;
   // Free only with a valid route quote: unknown freight stays null.
   const freeFreight = routeFreight !== null && productsTotal > FREE_FREIGHT_ABOVE;

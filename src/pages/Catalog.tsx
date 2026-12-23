@@ -1,6 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { searchCatalog } from '@/lib/productSearch';
+import { useSavedProducts } from '@/hooks/useSavedProducts';
+import { Search, X, Heart } from 'lucide-react';
 import { categories } from '@/data/products';
 import { useProducts } from '@/hooks/useProducts';
 import ProductCard from '@/components/ProductCard';
@@ -25,21 +27,26 @@ const categoryMeta: Record<string, { title: string; description: string }> = {
 const Catalog = () => {
   const { categoria } = useParams();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const initialCat = categoria || searchParams.get('cat') || 'todos';
-  const [category, setCategory] = useState(initialCat);
+  const category = categories.some(c => c.id === initialCat) ? initialCat : 'todos';
+  const favorites = searchParams.has('favoritos');
+  const saved = useSavedProducts();
   const [search, setSearch] = useState(searchParams.get('q') || '');
+  const [sort, setSort] = useState('relevance');
   const { products, status, reload } = useProducts();
-
-  useEffect(() => {
-    setSearch(searchParams.get('q') || '');
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (categoria) {
-      const valid = categories.find(c => c.id === categoria);
-      if (valid) setCategory(categoria);
-    }
-  }, [categoria]);
+  const [stockOnly, setStockOnly] = useState(false);
+  const choose = (id: string, fav = favorites) => {
+    const params = new URLSearchParams();
+    if (search.trim()) params.set('q', search.trim());
+    if (fav) params.set('favoritos','1');
+    navigate({pathname:id === 'todos' ? '/catalogo' : '/catalogo/' + id, search:params.toString()}, {replace:true});
+  };
+  useEffect(() => { setSearch(searchParams.get('q') || ''); }, [searchParams]);
+  const reset = () => {
+    setSearch(''); setSort('relevance'); setStockOnly(false);
+    navigate('/catalogo',{replace:true});
+  };
 
   // SEO meta
   useEffect(() => {
@@ -51,13 +58,13 @@ const Catalog = () => {
     if (metaDesc) metaDesc.setAttribute('content', desc);
   }, [category]);
 
-  const filtered = useMemo(() => {
-    return products.filter(p => {
-      const matchCat = category === 'todos' || p.category === category;
-      const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
-      return matchCat && matchSearch;
-    });
-  }, [category, search, products]);
+  const matches = useMemo(() => searchCatalog(products.filter(p =>
+    (category === 'todos' || p.category === category) && (!stockOnly || (p.stock ?? 0) > 0)
+  ), search), [category, stockOnly, products, search]);
+  const filtered = matches.hits.filter(p => !favorites || saved.includes(p.id));
+  if (sort === 'cheap') filtered.sort((a,b) => a.price - b.price);
+  if (sort === 'high') filtered.sort((a,b) => b.price - a.price);
+  if (sort === 'name') filtered.sort((a,b) => a.name.localeCompare(b.name, 'pt-BR'));
 
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-8">
@@ -77,11 +84,11 @@ const Catalog = () => {
           <div className="flex items-center gap-3 bg-card rounded-2xl px-4 py-3.5 border border-border/60 shadow-card focus-within:shadow-elevated focus-within:border-primary/30 transition-all duration-300 md:max-w-md">
             <Search size={18} className="text-primary flex-shrink-0" />
             <input
-              type="text"
+              type="search" autoFocus={searchParams.has("buscar")} aria-label="Pesquisar produtos"
               placeholder="Buscar produtos..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none w-full font-medium"
+              className="bg-transparent text-base text-foreground placeholder:text-muted-foreground outline-none w-full font-medium"
             />
             {search && (
               <button
@@ -98,18 +105,35 @@ const Catalog = () => {
 
         {/* Categories */}
         <div className="mt-5">
-          <CategoryFilter selected={category} onSelect={setCategory} linkMode />
+          <CategoryFilter selected={category} onSelect={id => choose(id)} available={products.map(p => p.category)} />
         </div>
 
+        <div className="flex gap-2 flex-wrap px-4 pt-2">
+          <button aria-pressed={favorites} onClick={() => choose(category,!favorites)}
+            className="flex items-center gap-1.5 text-xs rounded-xl border bg-card font-medium px-3 min-h-10 aria-pressed:border-primary aria-pressed:text-primary">
+            <Heart size={15} className={favorites ? 'fill-current' : ''}/> Favoritos ({saved.length})
+          </button>
+          <button aria-pressed={stockOnly} onClick={() => setStockOnly(v => !v)}
+            className="text-xs rounded-xl border bg-card font-medium px-3 min-h-10 aria-pressed:border-primary aria-pressed:text-primary">
+            {stockOnly ? '✓ ' : ''}Em estoque
+          </button>
+        </div>
         {/* Results */}
         <div className="px-4 mt-5">
           {status === 'loading' && <ProductGridSkeleton />}
           {status === 'error' && <CatalogError onRetry={reload} />}
           {status === 'ready' && (
             <>
-              <p className="text-xs text-muted-foreground mb-4 font-medium uppercase tracking-wider">
-                {filtered.length} produto(s) encontrado(s)
-              </p>
+              <div className="flex justify-between gap-1 items-center mb-3">
+                <p aria-live="polite" className="text-xs text-muted-foreground">{filtered.length} {filtered.length === 1 ? 'produto' : 'produtos'}</p>
+                <select aria-label="Ordenar por" className="min-h-10 px-1 text-sm bg-transparent font-medium" value={sort} onChange={e=>setSort(e.target.value)}>
+                  <option value="relevance">Relevância</option>
+                  <option value="cheap">Menor preço</option>
+                  <option value="high">Maior preço</option>
+                  <option value="name">Nome A–Z</option>
+                </select>
+              </div>
+              {matches.approximate && filtered.length > 0 && <p className="text-sm mb-3">Mostrando resultados parecidos com “{search}”.</p>}
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
                 {filtered.map((p, i) => (
                   <ProductCard key={p.id} product={p} index={i} />
@@ -117,10 +141,10 @@ const Catalog = () => {
               </div>
               {filtered.length === 0 && (
                 <CatalogEmpty
-                  title={products.length === 0 ? 'Nenhum produto disponível no momento' : 'Nenhum produto encontrado'}
-                  hint={products.length === 0 ? 'Estamos atualizando o catálogo. Volte em breve.' : 'Tente outro termo ou veja todas as categorias.'}
-                  action={products.length > 0 && (search || category !== 'todos') ? (
-                    <Button variant="outline" onClick={() => { setSearch(''); setCategory('todos'); }}>Ver todos os produtos</Button>
+                  title={favorites && !saved.length ? 'Você ainda não tem favoritos' : products.length === 0 ? 'Nenhum produto disponível no momento' : 'Nenhum produto encontrado'}
+                  hint={favorites && !saved.length ? 'Toque no coração para guardar os produtos neste aparelho.' : products.length === 0 ? 'Estamos atualizando o catálogo. Volte em breve.' : 'Tente outro termo ou veja todas as categorias.'}
+                  action={products.length > 0 && (search || category !== 'todos' || favorites || stockOnly) ? (
+                    <Button variant="outline" onClick={reset}>Ver todos os produtos</Button>
                   ) : undefined}
                 />
               )}

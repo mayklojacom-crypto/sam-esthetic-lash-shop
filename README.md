@@ -30,7 +30,7 @@ Use as variáveis de `.env.example` em `.env.local` para desenvolvimento. O arqu
 
 A função `local-route-freight` usa uma tabela local de rotas, sem Google Maps ou serviço pago de roteamento. A consulta ao ViaCEP usa só o CEP para conferir rua, cidade e UF. O servidor assina a cotação por seis horas para aquele CEP e número. O checkout exige a cotação e recalcula tudo. CEP desconhecido, sem rua confirmada ou sem rota não libera pagamento. O WhatsApp serve apenas para suporte.
 
-A tabela cobre 4.923 CEPs de Aparecida de Goiânia e 12.640 de Goiânia. A saída é o CEP 74963-580. O cálculo usa um ponto representativo de cada CEP, não a porta de cada imóvel. Trajetos com menos de 5 km custam R$ 7. A partir de 5 km, cada quilômetro custa R$ 1,20, com arredondamento do total para centavos. Acima de R$ 270 em produtos após o desconto, o frete é grátis para rotas válidas. A transição de R$ 7 para R$ 6 aos 5 km reproduz a regra original.
+A tabela cobre 4.923 CEPs de Aparecida de Goiânia e 12.640 de Goiânia. A saída é o CEP 74963-580. O cálculo usa um ponto representativo de cada CEP, não a porta de cada imóvel. Trajetos com menos de 5 km custam R$ 7. A partir de 5 km, cada quilômetro custa R$ 1,20, com arredondamento do total para centavos. Acima de R$ 500 em produtos após o desconto, o frete é grátis para rotas válidas. A transição de R$ 7 para R$ 6 aos 5 km reproduz a regra original.
 
 ### Atualizar a tabela
 

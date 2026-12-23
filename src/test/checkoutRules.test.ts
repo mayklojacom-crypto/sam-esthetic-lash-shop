@@ -75,6 +75,7 @@ describe('verified purchases', () => {
   });
   it('rejects invalid values', () => expect(confirmedPurchase({ external_reference: 'order_1', payment_status: 'approved', total: NaN }, 'order_1')).toBeNull());
 });describe('free freight threshold', () => {
-  it('R$270,00 pays the route freight', () => expect(checkoutTotals(270, 0, 7).freight).toBe(7));
-  it('R$270,01 has zero freight', () => expect(checkoutTotals(270.01, 0, 7).freight).toBe(0));
+  it('R$500,00 pays the route freight', () => expect(checkoutTotals(500, 0, 7).freight).toBe(7));
+  it('R$500,01 has zero freight', () => expect(checkoutTotals(500.01, 0, 7).freight).toBe(0));
+  it('requires a valid quote even above the threshold', () => expect(checkoutTotals(540).freight).toBeNull());
 });

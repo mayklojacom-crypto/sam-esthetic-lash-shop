@@ -3,14 +3,13 @@ import { openCookieSettings } from "@/lib/consent";
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, Link } from 'react-router-dom';
-import { Truck, Leaf, Search, X } from 'lucide-react';
+import { Truck, Leaf, ArrowRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import whatsappIcon from '@/assets/whatsapp-icon.png';
 import HeroBannerCarousel from '@/components/HeroBannerCarousel';
-import WelcomeStrip from '@/components/WelcomeStrip';
+import { StoreSearch } from '@/components/StoreSearch';
+import ResponsiveImage from '@/components/ResponsiveImage';
 const samLogo = { url: '/brand/sam-logo.webp' };
-import promoMaster from '@/assets/promo-master-beauty.png';
-import promoProtagonista from '@/assets/promo-protagonista.png';
 import { categories } from '@/data/products';
 import { useProducts } from '@/hooks/useProducts';
 import PolicyLinks from '@/components/PolicyLinks';
@@ -25,15 +24,14 @@ import FeaturedPromoStrip from '@/components/FeaturedPromoStrip';
 import stHeart from '@/assets/stickers/heart.png';
 import stBow from '@/assets/stickers/bow.png';
 import stStar from '@/assets/stickers/star.png';
-import stCoffee from '@/assets/stickers/coffee.png';
 import stLash from '@/assets/stickers/lash.png';
 
 const Index = () => {
   const navigate = useNavigate();
   const { products, status: productsStatus, reload: reloadProducts } = useProducts();
-  const featured = products.filter(p => p.featured);
+  const available = products.filter(p => (p.stock ?? 0) > 0);
+  const featured = [...available.filter(p => p.featured), ...available.filter(p => !p.featured)].slice(0, 6);
   const [blogPosts, setBlogPosts] = useState<any[]>([]);
-  const [search, setSearch] = useState('');
 
   useEffect(() => {
     if (!isPublicHost() || sessionStorage.getItem('visit_tracked')) return;
@@ -72,91 +70,43 @@ const Index = () => {
 
 
       <div className="max-w-6xl mx-auto">
-        {/* Boas-vindas de fim de ano */}
-        <WelcomeStrip />
-
-        {/* Hero Banner — sticker Lashzinha ao lado, fora do banner */}
-        <div className="relative">
-          <HeroBannerCarousel />
+        <h1 className="sr-only">Sam Esthetic · Produtos para profissionais de beleza</h1>
+        <StoreSearch products={products} />
+        <nav aria-label="Categorias de produtos" className="flex px-4 gap-3 sm:gap-5 py-4 overflow-x-auto scrollbar-hide md:justify-start">
+          {categories.filter(cat => cat.id !== 'todos').map(cat => {
+            const example = available.find(p => p.category === cat.id);
+            if (!example) return null;
+            return <Link key={cat.id} to={'/catalogo/' + cat.id} className="group shrink-0 text-center text-[12px] font-semibold flex flex-col items-center gap-1.5">
+              <div className="w-[66px] h-[66px] rounded-full bg-gradient-to-br from-accent/60 to-primary/70 p-[1.5px] group-hover:from-primary group-hover:to-accent">
+                <div className="bg-white p-2 rounded-full overflow-hidden">
+                  <ResponsiveImage src={example.image} width={47} height={47} sizes="50px" alt="" className="w-[47px] h-[47px] object-contain mix-blend-multiply" />
+                </div>
+              </div>
+              {cat.label}
+            </Link>;
+          })}
+          <Link to="/catalogo" className="shrink-0 text-xs font-semibold flex flex-col gap-1.5 items-center">
+            <span className="w-[66px] h-[66px] rounded-full grid place-items-center bg-secondary text-primary"><ArrowRight size={22} /></span>Ver tudo
+          </Link>
+        </nav>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:mt-2">
+          <section className="px-4 min-w-0">
+            <div className="flex items-center justify-between mb-3 gap-2">
+              <h2 className="text-[21px] sm:text-2xl tracking-tight font-bold text-foreground">Queridinhos <span className="font-hand text-primary text-3xl">da Sam</span></h2>
+              <Link to="/catalogo" className="text-xs text-primary font-semibold shrink-0 py-2">Ver todos →</Link>
+            </div>
+            {productsStatus === 'loading' && <ProductGridSkeleton count={4} />}
+            {productsStatus === 'error' && <CatalogError onRetry={reloadProducts} />}
+            {productsStatus === 'ready' && featured.length === 0 && <CatalogEmpty title="Destaques em atualização" hint="Confira o catálogo." />}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3">
+              {featured.map((p, i) => <div key={p.id} className={i >= 4 ? 'hidden sm:grid lg:hidden' : 'grid min-w-0'}>
+                <ProductCard product={p} index={i} />
+              </div>)}
+            </div>
+          </section>
+          <div className="lg:order-first min-w-0 lg:sticky lg:top-24 lg:px-4"><HeroBannerCarousel /></div>
         </div>
-
-        {/* Super Ofertas Relâmpago (produtos com cronômetro ativo) */}
         <SuperOfferSection products={products} />
-
-        {/* Categorias */}
-        <section className="mt-8">
-          <div className="px-4 mb-4 flex items-center gap-3">
-            <h2 className="font-hand text-3xl md:text-4xl text-primary leading-none">o que você tá procurando, amor?</h2>
-            <img src={stCoffee} alt="" aria-hidden="true" className="sticker sticker-tilt-r w-10 h-10 md:w-14 md:h-14 shrink-0" loading="lazy" />
-          </div>
-
-          {/* Busca */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (search.trim()) navigate(`/catalogo?q=${encodeURIComponent(search.trim())}`);
-              else navigate('/catalogo');
-            }}
-            className="px-4 mb-4"
-          >
-            <div className="flex items-center gap-3 bg-card rounded-2xl px-4 py-3.5 border border-border/60 shadow-card focus-within:shadow-elevated focus-within:border-primary/40 transition-all duration-300">
-              <Search size={18} className="text-primary flex-shrink-0" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="busca aqui, amor: cola, pinça, cílios... 💗"
-                className="bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none w-full font-medium"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch('')}
-                  aria-label="Limpar busca"
-                  className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
-                >
-                  <X size={16} />
-                </button>
-              )}
-            </div>
-          </form>
-
-          <div className="flex gap-2.5 overflow-x-auto px-4 pb-2 scrollbar-hide md:flex-wrap">
-            {categories.filter(c => c.id !== 'todos').map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => navigate(`/catalogo?cat=${cat.id}`)}
-                className="shrink-0 px-5 py-2.5 rounded-xl bg-card border border-border shadow-sm hover:border-primary/40 transition-all duration-200"
-              >
-                <span className="text-sm font-semibold text-foreground whitespace-nowrap">{cat.label}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* Queridinhos da casa (destaques) */}
-        <section className="mt-8 px-4">
-          <div className="flex items-center justify-between mb-4 gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <img src={stHeart} alt="" aria-hidden="true" className="sticker sticker-tilt-l w-10 h-10 md:w-14 md:h-14 shrink-0" loading="lazy" />
-              <h2 className="font-hand text-3xl md:text-4xl text-primary leading-none truncate">os queridinhos da casa 💕</h2>
-            </div>
-            <button onClick={() => navigate('/catalogo')} className="text-xs text-primary font-bold uppercase tracking-wider hover:opacity-80 transition-opacity shrink-0">
-              Ver todos →
-            </button>
-          </div>
-          {productsStatus === 'loading' && <ProductGridSkeleton count={5} />}
-          {productsStatus === 'error' && <CatalogError onRetry={reloadProducts} />}
-          {productsStatus === 'ready' && featured.length === 0 && (
-            <CatalogEmpty title="Destaques em atualização" hint="Veja todos os produtos disponíveis no catálogo." />
-          )}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
-            {featured.map((p, i) => (
-              <ProductCard key={p.id} product={p} index={i} />
-            ))}
-          </div>
-        </section>
-
         {/* Faixa promocional administrável */}
         <FeaturedPromoStrip />
 

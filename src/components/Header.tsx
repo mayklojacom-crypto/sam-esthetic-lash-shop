@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ShoppingBag, Menu, X, Search } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, Heart } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
+import WhatsAppLeadModal from './WhatsAppLeadModal';
 import { useState } from 'react';
 const samLogo = { url: '/brand/sam-logo.webp' };
 
@@ -10,9 +11,11 @@ const Header = () => {
   const { totalItems } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const [contact,setContact] = useState(false);
   const navLinks = [
     { path: '/', label: 'Início' },
     { path: '/catalogo', label: 'Catálogo' },
+    { path: '/catalogo?favoritos=1', label: 'Favoritos' },
     { path: '/meu-pedido', label: 'Meu Pedido' },
     { path: '/blog', label: 'Dicas' },
   ];
@@ -24,7 +27,7 @@ const Header = () => {
       <div className="flex items-center justify-between h-16 md:h-[72px] px-4 max-w-6xl mx-auto">
         {/* Mobile: hamburger left */}
         <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Menu" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-secondary transition-colors md:hidden"
         >
           {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -37,12 +40,12 @@ const Header = () => {
 
         {/* Mobile: logo CENTER */}
         <button onClick={() => navigate('/')} className="flex items-center absolute left-1/2 -translate-x-1/2 md:hidden">
-          <img src={samLogo.url} alt="Sam Esthetic" width={768} height={320} className="h-auto w-32" />
+          <img src={samLogo.url} alt="Sam Esthetic" width={768} height={320} className="h-auto w-24 min-[380px]:w-28" />
         </button>
 
         {/* Desktop nav links (center) */}
         <nav className="hidden md:flex items-center gap-1">
-          {navLinks.map(({ path, label }) => (
+          {navLinks.filter(n => !n.path.includes('favoritos')).map(({ path, label }) => (
             <button
               key={path}
               onClick={() => navigate(path)}
@@ -60,13 +63,14 @@ const Header = () => {
         {/* Search + Cart (right) */}
         <div className="flex items-center gap-1">
           <button
-            onClick={() => navigate('/catalogo')}
+            onClick={() => { if(location.pathname.startsWith('/catalogo') || location.pathname === '/') { const field=document.querySelector<HTMLInputElement>('input[type=search]'); if(field) { field.focus(); field.scrollIntoView({block:'center'}); return; } } navigate('/catalogo?buscar=1'); }}
             aria-label="Buscar produtos"
             className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-secondary transition-colors"
           >
             <Search size={20} className="text-foreground" />
           </button>
-          <button
+          <button aria-label="Meus favoritos" onClick={() => navigate('/catalogo?favoritos=1')} className="hidden min-[400px]:flex w-10 h-10 items-center justify-center text-primary"><Heart size={20}/></button>
+          <button aria-label={'Carrinho, ' + totalItems + ' itens'}
             onClick={() => navigate('/carrinho')}
             className="relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-secondary transition-colors"
           >
@@ -97,9 +101,11 @@ const Header = () => {
                 {label}
               </button>
             ))}
+            <button className="block px-5 py-3 font-medium text-sm" onClick={() => { setMobileMenuOpen(false); setContact(true); }}>Falar com a Sam no WhatsApp</button>
           </div>
         </div>
       )}
+      {contact && <WhatsAppLeadModal open={contact} onOpenChange={setContact} mode="contact" />}
     </header>
   );
 };

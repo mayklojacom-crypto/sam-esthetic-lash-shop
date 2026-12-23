@@ -1,3 +1,8 @@
+import { useProducts } from '@/hooks/useProducts';
+import { useCart } from '@/contexts/CartContext';
+import { track, toAnalyticsItem } from '@/lib/analytics';
+import { toast } from 'sonner';
+import { formatBRL } from '@/lib/checkoutRules';
 import { useState } from 'react';
 import { ArrowLeft, Search, Package, Clock, CheckCircle, XCircle, Loader2, MessageCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -23,6 +28,30 @@ const statusMap: Record<string, { label: string; icon: React.ReactNode; color: s
 
 const OrderTracking = () => {
   const navigate = useNavigate();
+  const { products, status } = useProducts();
+  const cart = useCart();
+  function repeatOrder(lines: {id?:string; quantity?:number; size?:string}[]) {
+    const counts = new Map<string, number>();
+    for (const item of cart.items) counts.set(item.product.id, (counts.get(item.product.id) ?? 0) + item.quantity);
+    let skipped = 0, added = 0;
+    for (const line of lines) {
+      if (line.id === 'discount' || line.id === 'freight') continue;
+      const p = products.find(product => product.id === line.id);
+      const qty = Number(line.quantity);
+      if (!p || !Number.isInteger(qty) || qty < 1 || qty > 100 || (p.sizes?.length ? !line.size || !p.sizes.includes(line.size) : !!line.size)) {
+        skipped++; continue;
+      }
+      const count = (counts.get(p.id) ?? 0) + qty;
+      if (count > (p.stock ?? 0) || count > 100) { skipped++; continue; }
+      counts.set(p.id, count);
+      for (let i = 0; i < qty; i++) cart.addItem(p, line.size || undefined);
+      track.addToCart(toAnalyticsItem(p, qty, line.size || undefined));
+      added += qty;
+    }
+    if (!added) return toast.error('Os itens deste pedido estão indisponíveis ou sem estoque suficiente.');
+    toast.success(skipped ? 'Só os itens disponíveis foram adicionados. Confira as quantidades.' : 'Produtos adicionados com os preços atuais.');
+    navigate('/carrinho');
+  }
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [orders, setOrders] = useState<OrderResult[]>([]);
@@ -115,7 +144,7 @@ const OrderTracking = () => {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-muted-foreground">Pedido</p>
-                    <p className="text-sm font-bold font-mono text-foreground">{order.external_reference}</p>
+                    <p className="text-sm break-all font-bold font-mono text-foreground">{order.external_reference}</p>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 ${st.color}`}>
                     {st.icon} {st.label}
@@ -133,8 +162,14 @@ const OrderTracking = () => {
 
                 <div className="flex items-center justify-between border-t border-border/40 pt-3">
                   <p className="text-xs text-muted-foreground">{formatDate(order.created_at)}</p>
-                  <p className="text-sm font-extrabold text-foreground">R$ {Number(order.total).toFixed(2)}</p>
+                  <p className="text-sm font-extrabold text-foreground">{formatBRL(Number(order.total))}</p>
                 </div>
+                {order.payment_status === 'approved' && status === 'ready' && items.some((line: {id?: string}) => products.some(p => p.id === line.id)) && (
+                  <div className="pt-1">
+                    <button onClick={() => repeatOrder(items)} className="min-h-11 w-full px-3 rounded-xl bg-primary text-white font-semibold text-sm">Adicionar novamente ao carrinho</button>
+                    <p className="text-xs text-muted-foreground mt-2">Usamos os preços e o estoque de hoje. Confira o frete e o total no carrinho.</p>
+                  </div>
+                )}
               </div>
             );
           })}

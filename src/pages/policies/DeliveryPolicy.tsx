@@ -1,3 +1,4 @@
+import { FREE_FREIGHT_ABOVE, formatBRL } from '@/lib/checkoutRules';
 import { Link } from 'react-router-dom';
 import PolicyLayout, { STORE_WHATSAPP_URL } from '@/components/PolicyLayout';
 
@@ -15,6 +16,7 @@ export default function DeliveryPolicy() {
       <ul>
         <li>Você informa o CEP e o número do endereço no carrinho ou no checkout.</li>
         <li>Calculamos uma rota estimada pelas ruas entre o CEP da loja e um ponto de referência do seu CEP. O número identifica o local da entrega. O preço da rota é o mesmo para todo o CEP.</li>
+        <li>O frete é grátis para compras acima de {formatBRL(FREE_FREIGHT_ABOVE)} em produtos após os descontos, com rota confirmada. No valor exato de {formatBRL(FREE_FREIGHT_ABOVE)}, vale a tarifa normal.</li>
         <li>O frete aparece separado e somado ao total <strong>antes</strong> de você pagar.</li>
         <li>No momento do pagamento, produtos, cupom e frete são conferidos novamente pela loja. Se algo mudar, mostramos o novo total para você confirmar antes de gerar o Pix.</li>
       </ul>

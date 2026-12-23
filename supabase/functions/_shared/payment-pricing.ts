@@ -1,7 +1,7 @@
 export interface RequestedItem { id: string; quantity: number; size?: string }
 export interface CatalogProduct { id: string; name: string; price: number | string; active: boolean; stock: number; sizes: string[] | null }
-/** Owner rule: free delivery strictly ABOVE R$270.00 of products after discount (route already validated in the served area). */
-export const FREE_FREIGHT_ABOVE_CENTS = 27000;
+/** Free only above R$ 500 after discounts, for a verified route. */
+export const FREE_FREIGHT_ABOVE_CENTS = 50000;
 export function priceOrder(items: RequestedItem[], products: CatalogProduct[], freight: number, discountPercent = 0) {
   if (!Array.isArray(items) || items.length < 1 || items.length > 50 || !Number.isFinite(freight) || freight < 0 ||
       !Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) throw new Error('Valores do pedido inválidos');

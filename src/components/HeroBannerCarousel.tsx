@@ -80,7 +80,7 @@ const HeroBannerCarousel = () => {
   // Reserved space while loading, so the page does not jump.
   if (!banners) {
     return (
-      <div className="mx-4 mt-4 md:max-w-3xl md:mx-auto" role="status" aria-label="Carregando destaques">
+      <div className="mx-4 mt-4 lg:mt-0 md:max-w-3xl md:mx-auto" role="status" aria-label="Carregando destaques">
         <div className="w-full aspect-[4/3] rounded-2xl bg-muted animate-pulse" />
       </div>
     );
@@ -89,10 +89,10 @@ const HeroBannerCarousel = () => {
   if (!count) return null;
 
   return (
-    <div className="mx-4 mt-4 rounded-2xl overflow-hidden shadow-sm relative group md:max-w-3xl md:mx-auto bg-muted">
+    <div className="mx-4 mt-4 lg:mt-0 rounded-2xl overflow-hidden shadow-sm relative group md:max-w-3xl md:mx-auto bg-muted">
       <div className="relative w-full overflow-hidden">
         <div
-          className="flex transition-transform duration-500 ease-in-out"
+          className="flex items-start transition-transform duration-500 ease-in-out"
           style={{ transform: `translateX(-${current * 100}%)` }}
         >
           {visible.map((b, i) => (
@@ -114,6 +114,7 @@ const HeroBannerCarousel = () => {
                 decoding={i === 0 ? 'sync' : 'async'}
                 {...(i === 0 ? { fetchpriority: 'high' } : {})}
                 className="w-full h-auto object-cover cursor-pointer rounded-2xl"
+                role="link" tabIndex={i === current ? 0 : -1} onKeyDown={e => { if (e.key === 'Enter') navigate(b.link || '/catalogo'); }}
                 onClick={() => navigate(b.link || '/catalogo')}
                 onError={() => handleError(b)}
               />
