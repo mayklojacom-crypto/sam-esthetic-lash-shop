@@ -1,3 +1,4 @@
+import { isPublicHost } from '@/lib/analyticsIds';
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -14,7 +15,7 @@ function getSessionId(): string {
 }
 
 async function ping() {
-  if (document.hidden) return;
+  if (document.hidden || !isPublicHost()) return;
   const session_id = getSessionId();
   const today = new Date().toISOString().split("T")[0];
   const lastDay = localStorage.getItem(DAY_KEY);

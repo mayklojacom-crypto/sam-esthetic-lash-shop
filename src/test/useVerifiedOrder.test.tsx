@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useVerifiedOrder } from '@/hooks/useVerifiedOrder';
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc } }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke: rpc } } }));
 
 describe('read-only payment confirmation', () => {
   beforeEach(() => rpc.mockReset());
@@ -16,7 +16,7 @@ describe('read-only payment confirmation', () => {
     rpc.mockResolvedValue({ data: [{ external_reference: 'order_test', payment_status: 'approved', total: 102 }], error: null });
     const { result } = renderHook(() => useVerifiedOrder('order_test'));
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(rpc).toHaveBeenCalledWith('search_orders_by_reference', { ref_query: 'order_test' });
+    expect(rpc).toHaveBeenCalledWith('order-lookup', { body: { lookup: 'order_test' } });
     expect(result.current.purchase).toEqual({ transaction_id: 'order_test', currency: 'BRL', value: 102 });
   });
   it('never approves a pending stored order', async () => {

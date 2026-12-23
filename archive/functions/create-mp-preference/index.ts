@@ -23,7 +23,7 @@ serve(async (req) => {
     const { items, customer, total } = priced;
     if (Math.round(priced.expectedTotal * 100) !== Math.round(total * 100)) return new Response(JSON.stringify({ error: 'O valor foi atualizado. Confira o total e confirme novamente.', code: 'TOTAL_CHANGED', pricing: { subtotal: priced.subtotal, discount: priced.discount, freight: priced.freight, total } }), { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     const externalReference = `order_${crypto.randomUUID()}`;
-    const baseUrl = 'https://lash-glam-shop.lovable.app';
+    const baseUrl = 'https://samestheticlash.shop';
     const mpItems = [{ title: 'Pedido Sam Esthetic com entrega local', quantity: 1, unit_price: total, currency_id: 'BRL' }];
 
     const { error: insertError } = await supabase.from('orders').insert({

@@ -6,7 +6,7 @@ import { saveConsent, readConsent, CONSENT_KEY } from '@/lib/consent';
 import { confirmedPurchase } from '@/lib/checkoutRules';
 
 const lookup = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: (...a: unknown[]) => lookup(...a) } }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke: (...a: unknown[]) => lookup(...a) } } }));
 vi.mock('@/components/Header', () => ({ default: () => null }));
 vi.mock('@/components/BottomNav', () => ({ default: () => null }));
 

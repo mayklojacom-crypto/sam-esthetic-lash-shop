@@ -1,3 +1,4 @@
+import { uploadStoreImage } from '@/lib/uploadStoreImage';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
@@ -5,7 +6,6 @@ import Link from '@tiptap/extension-link';
 import Youtube from '@tiptap/extension-youtube';
 import Placeholder from '@tiptap/extension-placeholder';
 import { useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Quote,
@@ -44,12 +44,8 @@ const RichEditor = ({ value, onChange, placeholder }: Props) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const ext = file.name.split('.').pop();
-      const name = `blog-${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from('product-images').upload(name, file, { upsert: true });
-      if (error) throw error;
-      const { data } = supabase.storage.from('product-images').getPublicUrl(name);
-      editor.chain().focus().setImage({ src: data.publicUrl }).run();
+      const publicUrl = await uploadStoreImage(file);
+      editor.chain().focus().setImage({ src: publicUrl }).run();
     } catch (err: any) {
       toast({ title: 'Erro no upload', description: err.message, variant: 'destructive' });
     } finally {

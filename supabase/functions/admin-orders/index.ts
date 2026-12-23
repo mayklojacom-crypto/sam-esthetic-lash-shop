@@ -1,21 +1,15 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { verifyAdminSession } from '../_shared/admin-session.ts';
+import { createClient } from "npm:@supabase/supabase-js@2.100.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-function validateToken(req: Request): boolean {
-  const auth = req.headers.get("authorization");
-  if (!auth?.startsWith("Bearer ")) return false;
-  try {
-    const payload = JSON.parse(atob(auth.replace("Bearer ", "")));
-    // Token valid for 24h
-    if (Date.now() - payload.ts > 86400000) return false;
-    return !!payload.id;
-  } catch {
-    return false;
-  }
+async function validateToken(req: Request) {
+  const auth = req.headers.get('authorization');
+  const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  return !!secret && auth?.startsWith('Bearer ') && !!await verifyAdminSession(auth.slice(7), secret);
 }
 
 Deno.serve(async (req) => {
@@ -23,7 +17,7 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  if (!validateToken(req)) {
+  if (!await validateToken(req)) {
     return new Response(JSON.stringify({ error: "Não autorizado" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 
@@ -61,6 +55,10 @@ Deno.serve(async (req) => {
       const id = url.searchParams.get("id");
       const { data, error } = await supabase.from("orders").select("*").eq("id", id).single();
       if (error) throw error;
+      if (data.pdf_url) {
+        const signed = await supabase.storage.from('order-pdfs').createSignedUrl(data.pdf_url, 600);
+        data.pdf_url = signed.data?.signedUrl ?? null;
+      }
       return new Response(JSON.stringify(data), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 

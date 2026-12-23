@@ -1,3 +1,59 @@
-project_id = "nuhwvyvlmfnsypcdtwpm"
+project_id = "sam-esthetic-lash"
+
+# The site uses publishable keys. Admin requests verify signed sessions inside each handler.
+[functions.admin-auth]
+verify_jwt = false
+
+[functions.admin-banners]
+verify_jwt = false
+
+[functions.admin-blog-comments]
+verify_jwt = false
+
+[functions.admin-blog-posts]
+verify_jwt = false
+
+[functions.admin-coupons]
+verify_jwt = false
+
+[functions.admin-leads]
+verify_jwt = false
+
+[functions.admin-orders]
+verify_jwt = false
+
+[functions.admin-pos]
+verify_jwt = false
+
+[functions.admin-products]
+verify_jwt = false
+
+[functions.admin-image]
+verify_jwt = false
+
+[functions.order-lookup]
+verify_jwt = false
+
+[functions.live-visitors-count]
+verify_jwt = false
+
+[functions.track-visit]
+verify_jwt = false
+
+[functions.create-lead]
+verify_jwt = false
+
+[functions.generate-order-pdf]
+verify_jwt = false
+
+[functions.local-route-freight]
+verify_jwt = false
+
+[functions.confirm-stripe-payment]
+verify_jwt = false
+
+[functions.create-stripe-checkout]
+verify_jwt = false
+
 [functions.stripe-webhook]
 verify_jwt = false

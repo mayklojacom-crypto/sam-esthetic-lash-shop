@@ -1,5 +1,5 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { createClient } from 'npm:@supabase/supabase-js@2.100.1';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.100.1/cors';
 import { PDFDocument, StandardFonts, rgb } from 'npm:pdf-lib@1.17.1';
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -103,9 +103,8 @@ Deno.serve(async (req) => {
     const file = `pedido_${o.id}.pdf`;
     const { error } = await db.storage.from('order-pdfs').upload(file, bytes, { contentType: 'application/pdf', upsert: true });
     if (error) throw error;
-    const pdfUrl = db.storage.from('order-pdfs').getPublicUrl(file).data.publicUrl + `?v=${Date.now()}`;
-    await db.from('orders').update({ pdf_url: pdfUrl }).eq('id', o.id);
-    return json({ success: true, pdfUrl });
+    await db.from('orders').update({ pdf_url: file }).eq('id', o.id);
+    return json({ success: true });
   } catch (e) {
     console.error('generate-order-pdf', e);
     return json({ error: 'Falha ao gerar PDF' }, 500);

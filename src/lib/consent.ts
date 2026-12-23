@@ -61,7 +61,7 @@ function loadMeta() {
     loadScript('https://connect.facebook.net/en_US/fbevents.js');
   }
   win.fbq!('consent', 'grant');
-  win.fbq!('init', META_PIXEL_ID, {}, { agent: 'lovable' });
+  win.fbq!('init', META_PIXEL_ID);
   win.fbq!('track', 'PageView');
 }
 

@@ -1,12 +1,11 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { createClient } from 'npm:@supabase/supabase-js@2.100.1';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.100.1/cors';
 import { validatedPayment } from '../_shared/validated-payment.ts';
-import { stripe } from '../_shared/stripe.ts';
+import { stripe, stripeKey } from '../_shared/stripe.ts';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 const PUBLIC_ORIGIN = 'https://samestheticlash.shop';
-const ALLOWED = new Set([PUBLIC_ORIGIN, 'https://www.samestheticlash.shop', 'https://lash-glam-shop.lovable.app',
-  'https://id-preview--e6490a71-39f9-4221-ade0-cd00fc5d911d.lovable.app', 'http://localhost:8080']);
+const ALLOWED = new Set([PUBLIC_ORIGIN, 'https://www.samestheticlash.shop', 'http://localhost:8080']);
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -14,6 +13,7 @@ Deno.serve(async (req) => {
   try {
     const url = Deno.env.get('SUPABASE_URL'); const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if (!url || !key) throw new Error('Pagamento não configurado');
+    stripeKey(); // Fail before recording an order if the service is not configured.
     const db = createClient(url, key);
     const priced = await validatedPayment(await req.json(), db, key);
     const { items, customer, total } = priced;

@@ -1,5 +1,5 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2.100.1";
+import { corsHeaders } from "npm:@supabase/supabase-js@2.100.1/cors";
 import { z } from "npm:zod@3";
 import { verifyAdminSession } from '../_shared/admin-session.ts';
 

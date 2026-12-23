@@ -1,3 +1,4 @@
+import { uploadStoreImage } from '@/lib/uploadStoreImage';
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
@@ -80,12 +81,8 @@ const AdminBlogEditor = () => {
     if (!file) return;
     setUploading(true);
     try {
-      const ext = file.name.split('.').pop();
-      const name = `blog-cover-${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from('product-images').upload(name, file, { upsert: true });
-      if (error) throw error;
-      const { data } = supabase.storage.from('product-images').getPublicUrl(name);
-      setForm(f => ({ ...f, cover_image: data.publicUrl }));
+      const publicUrl = await uploadStoreImage(file);
+      setForm(f => ({ ...f, cover_image: publicUrl }));
     } catch (err: any) {
       toast({ title: 'Erro no upload', description: err.message, variant: 'destructive' });
     } finally {

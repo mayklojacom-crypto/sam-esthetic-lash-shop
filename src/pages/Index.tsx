@@ -1,3 +1,4 @@
+import { isPublicHost } from '@/lib/analyticsIds';
 import { openCookieSettings } from "@/lib/consent";
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -35,7 +36,7 @@ const Index = () => {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    if (sessionStorage.getItem('visit_tracked')) return;
+    if (!isPublicHost() || sessionStorage.getItem('visit_tracked')) return;
     sessionStorage.setItem('visit_tracked', '1');
     supabase.functions.invoke('track-visit').catch(() => {});
   }, []);

@@ -15,7 +15,7 @@ export function useVerifiedOrder(reference: string) {
     if (!reference) { setLoading(false); return; }
     setLoading(true);
     void (async () => {
-      const { data, error: lookupError } = await supabase.rpc('search_orders_by_reference', { ref_query: reference });
+      const { data, error: lookupError } = await supabase.functions.invoke('order-lookup', { body: { lookup: reference } });
       if (!active) return;
       if (lookupError) setError('Não foi possível confirmar o pagamento agora. Consulte novamente.');
       else {

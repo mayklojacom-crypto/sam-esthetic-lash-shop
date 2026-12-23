@@ -1,25 +1,20 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { verifyAdminSession } from '../_shared/admin-session.ts';
+import { createClient } from "npm:@supabase/supabase-js@2.100.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-function validateToken(req: Request): boolean {
-  const auth = req.headers.get("authorization");
-  if (!auth?.startsWith("Bearer ")) return false;
-  try {
-    const payload = JSON.parse(atob(auth.replace("Bearer ", "")));
-    if (Date.now() - payload.ts > 86400000) return false;
-    return !!payload.id;
-  } catch {
-    return false;
-  }
+async function validateToken(req: Request) {
+  const auth = req.headers.get('authorization');
+  const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  return !!secret && auth?.startsWith('Bearer ') && !!await verifyAdminSession(auth.slice(7), secret);
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  if (!validateToken(req)) {
+  if (!await validateToken(req)) {
     return new Response(JSON.stringify({ error: "Não autorizado" }), {
       status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

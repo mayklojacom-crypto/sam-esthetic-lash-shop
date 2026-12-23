@@ -8,7 +8,6 @@ import BottomNav from '@/components/BottomNav';
 interface OrderResult {
   id: string;
   external_reference: string;
-  customer_name: string;
   payment_status: string | null;
   total: number;
   items: any;
@@ -37,33 +36,8 @@ const OrderTracking = () => {
     setSearched(true);
 
     try {
-      const digitsOnly = cleaned.replace(/\D/g, '');
-      let results: OrderResult[] = [];
-
-      if (digitsOnly.length === 11) {
-        // Could be CPF or phone — try both
-        const [phoneRes, cpfRes] = await Promise.all([
-          supabase.rpc('search_orders_by_phone', { phone_query: digitsOnly.slice(-8) }),
-          supabase.rpc('search_orders_by_cpf', { cpf_query: digitsOnly }),
-        ]);
-        const phoneData = (phoneRes.data as OrderResult[]) || [];
-        const cpfData = (cpfRes.data as OrderResult[]) || [];
-        // Merge unique results
-        const seen = new Set<string>();
-        results = [...cpfData, ...phoneData].filter(o => {
-          if (seen.has(o.id)) return false;
-          seen.add(o.id);
-          return true;
-        });
-      } else if (digitsOnly.length >= 8) {
-        const { data } = await supabase.rpc('search_orders_by_phone', { phone_query: digitsOnly.slice(-8) });
-        results = (data as OrderResult[]) || [];
-      } else {
-        const { data } = await supabase.rpc('search_orders_by_reference', { ref_query: cleaned });
-        results = (data as OrderResult[]) || [];
-      }
-
-      setOrders(results);
+      const { data, error } = await supabase.functions.invoke('order-lookup', { body: { lookup: cleaned } });
+      setOrders(error ? [] : (data || []));
     } catch {
       setOrders([]);
     } finally {

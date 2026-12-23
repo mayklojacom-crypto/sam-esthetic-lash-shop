@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.100.1";
 import { createAdminSession } from '../_shared/admin-session.ts';
 
 const corsHeaders = {
@@ -26,17 +26,8 @@ Deno.serve(async (req) => {
     if (!url || !secret) throw new Error('Serviço indisponível');
     const supabase = createClient(url, secret);
 
-    if (action === "setup") {
-      // Create first admin user
-      const { data: existing } = await supabase.from("admin_users").select("id").limit(1);
-      if (existing && existing.length > 0) {
-        return new Response(JSON.stringify({ error: "Admin já existe" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      const password_hash = await hashPassword(password);
-      const { error } = await supabase.from("admin_users").insert({ email, password_hash });
-      if (error) throw error;
-      return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
+    // Provision administrators privately, never on a public request.
+    if (action === 'setup') return new Response(null, { status: 403, headers: corsHeaders });
 
     // Login
     if (!email || !password) {

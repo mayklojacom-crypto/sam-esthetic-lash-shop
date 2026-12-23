@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.100.1";
 import { verifyAdminSession } from "../_shared/admin-session.ts";
 
 const corsHeaders = {

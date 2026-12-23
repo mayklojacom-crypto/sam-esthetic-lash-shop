@@ -1,3 +1,4 @@
+import { uploadStoreImage } from '@/lib/uploadStoreImage';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -140,14 +141,8 @@ const AdminBanners = () => {
     if (!file) return;
     setUploading(target);
     try {
-      const ext = file.name.split('.').pop();
-      const fileName = `banner-${target}-${Date.now()}.${ext}`;
-      const { error: upErr } = await supabase.storage
-        .from('product-images')
-        .upload(fileName, file, { upsert: true });
-      if (upErr) throw upErr;
-      const { data } = supabase.storage.from('product-images').getPublicUrl(fileName);
-      setEdit(prev => ({ ...prev, [target === 'desktop' ? 'image_url' : 'image_mobile_url']: data.publicUrl }));
+      const publicUrl = await uploadStoreImage(file);
+      setEdit(prev => ({ ...prev, [target === 'desktop' ? 'image_url' : 'image_mobile_url']: publicUrl }));
       toast({ title: 'Imagem enviada!' });
     } catch (err: any) {
       toast({ title: 'Erro no upload', description: err.message, variant: 'destructive' });

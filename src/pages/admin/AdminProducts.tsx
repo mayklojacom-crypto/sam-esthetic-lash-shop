@@ -1,3 +1,4 @@
+import { uploadStoreImage } from '@/lib/uploadStoreImage';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -309,27 +310,8 @@ const AdminProducts = () => {
 
     setUploading(true);
     try {
-      const sanitize = (s: string) =>
-        s
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-+|-+$/g, '');
-
-      const slug = sanitize(editProduct?.slug || '') || 'produto';
       const uploadedUrls: string[] = [];
-
-      for (const [fileIndex, file] of files.entries()) {
-        const ext = sanitize(file.name.split('.').pop() || 'jpg') || 'jpg';
-        const fileName = `${slug}-${Date.now()}-${fileIndex + 1}.${ext}`;
-        const { error: uploadError } = await supabase.storage
-          .from('product-images')
-          .upload(fileName, file, { upsert: true });
-        if (uploadError) throw uploadError;
-        const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(fileName);
-        uploadedUrls.push(urlData.publicUrl);
-      }
+      for (const file of files) uploadedUrls.push(await uploadStoreImage(file));
 
       const nextImages = [...existingImages, ...uploadedUrls].slice(0, 3);
       setEditProduct(prev => ({ ...prev, images: nextImages, image: nextImages[0] || '/placeholder.svg' }));
