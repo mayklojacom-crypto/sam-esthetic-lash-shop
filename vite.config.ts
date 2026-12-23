@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { readFileSync } from "node:fs";
 
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
@@ -11,7 +12,13 @@ export default defineConfig(() => ({
       overlay: false,
     },
   },
-  plugins: [react()],
+  plugins: [react(), {
+    name: "publish-cep-distances",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "frete-cep.json",
+        source: readFileSync(path.resolve(__dirname, "supabase/functions/local-route-freight/cep.json")) });
+    },
+  }],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

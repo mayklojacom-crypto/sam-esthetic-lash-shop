@@ -1,64 +1,42 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2.100.1/cors';
 import { FREIGHT_VERSION, routePrice, signQuote, type FreightQuote } from '../_shared/freight-quote.ts';
-const ORIGIN = '74963-580, Aparecida de Goiânia - GO, Brasil';
+import { routeForCep } from './routes.ts';
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-const norm = (v: string) => v.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const served = (city: string, uf: string) => uf.toUpperCase() === 'GO' && ['goiania', 'aparecida de goiania'].includes(norm(city));
-// Same owner tariff as src/lib/checkoutRules.ts.
-const cache = new Map<string, { quote: FreightQuote; at: number }>();
-async function quoteResponse(quote: FreightQuote, secret: string) {
-  const current = { ...quote, expiresAt: Date.now() + 6 * 3600_000 };
-  return json({ distanceKm: current.distanceMeters / 1000, price: routePrice(current.distanceMeters),
-    quoteToken: await signQuote(current, secret), expiresAt: current.expiresAt });
-}
+const cache = new Map<string, { street: string; neighborhood: string; until: number }>();
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Método inválido' }, 405);
+  const body = await req.json().catch(() => null);
+  const cep = String(body?.cep ?? '').trim().replace(/^(\d{5})-(\d{3})$/, '$1$2');
+  const number = typeof body?.number === 'string' ? body.number.trim() : '';
+  if (!/^\d{8}$/.test(cep) || !number || number.length > 10 || /[\x00-\x1f]/.test(number))
+    return json({ error: 'Confira o CEP e o número' }, 400);
+  const route = routeForCep(cep);
+  if (!route) return json({ error: 'Sem rota para este CEP' }, 422);
+  const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!secret) return json({ error: 'Confirmação de frete indisponível' }, 503);
   try {
-    const GOOGLE_MAPS_API_KEY = Deno.env.get('GOOGLE_MAPS_API_KEY');
-    const signingSecret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    if (!signingSecret) return json({ error: 'Confirmação de frete indisponível' }, 503);
-    if (!GOOGLE_MAPS_API_KEY) return json({ error: 'Cálculo de rota não configurado' }, 500);
-    const body = await req.json().catch(() => ({}));
-    const cep = String(body.cep ?? '').replace(/\D/g, '');
-    const number = String(body.number ?? '').replace(/[^\w\s/-]/g, '').trim().slice(0, 10);
-    if (cep.length !== 8) return json({ error: 'CEP inválido' }, 400);
-    const key = `${cep}|${number}`;
-    const hit = cache.get(key);
-    if (hit && Date.now() - hit.at < 6 * 3600_000) return quoteResponse(hit.quote, signingSecret);
-
-    const viaRes = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-    const addr = viaRes.ok ? await viaRes.json() : null;
-    if (!addr || addr.erro || !addr.localidade) return json({ error: 'CEP não encontrado' }, 404);
-    if (!served(addr.localidade, addr.uf)) return json({ error: 'Fora da área de entrega' }, 422);
-    const destination = [addr.logradouro && `${addr.logradouro}${number ? `, ${number}` : ''}`, addr.bairro,
-      `${addr.localidade} - ${addr.uf}`, `${cep.slice(0, 5)}-${cep.slice(5)}`, 'Brasil'].filter(Boolean).join(', ');
-
-    const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
-      method: 'POST',
-      headers: { 'X-Goog-Api-Key': GOOGLE_MAPS_API_KEY,
-        'Content-Type': 'application/json', 'X-Goog-FieldMask': 'routes.distanceMeters' },
-      body: JSON.stringify({ origin: { address: ORIGIN }, destination: { address: destination },
-        travelMode: 'DRIVE', routingPreference: 'TRAFFIC_UNAWARE', languageCode: 'pt-BR', regionCode: 'BR' }),
-    });
-    if (!res.ok) {
-      console.error('Routes API', res.status);
-      return json({ error: 'Rota indisponível' }, 502);
+    let addr = cache.get(cep);
+    if (!addr || addr.until <= Date.now()) {
+      const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal: AbortSignal.timeout(8500) });
+      if (!res.ok) return json({ error: 'Consulta de CEP indisponível' }, 502);
+      const data = await res.json();
+      if (data?.erro || data?.uf !== 'GO' || data?.ibge !== route.ibge ||
+          String(data?.cep).replace('-', '') !== cep || !data?.logradouro?.trim())
+        return json({ error: 'Não foi possível confirmar a rua e a cidade' }, 422);
+      addr = { street: data.logradouro.trim(), neighborhood: data.bairro ?? '', until: Date.now() + 6 * 3600_000 };
+      if (cache.size >= 500) cache.delete(cache.keys().next().value!);
+      cache.set(cep, addr);
     }
-    const data = await res.json();
-    const route = data?.routes?.[0];
-    if (!route) return json({ error: 'Rota não encontrada' }, 404);
-    const meters = route.distanceMeters;
-    if (!Number.isFinite(meters) || meters < 0 || meters > 100_000) return json({ error: 'Rota inválida' }, 422);
     const quote: FreightQuote = { version: FREIGHT_VERSION, expiresAt: Date.now() + 6 * 3600_000,
-      cep, number, street: addr.logradouro || '', neighborhood: addr.bairro || '', city: addr.localidade, state: addr.uf, distanceMeters: meters };
-    if (cache.size >= 500) cache.clear();
-    cache.set(key, { quote, at: Date.now() });
-    return quoteResponse(quote, signingSecret);
-  } catch (e) {
-    console.error('local-route-freight error', e);
-    return json({ error: 'Erro ao calcular a rota' }, 500);
+      cep, number, street: addr.street, neighborhood: addr.neighborhood, city: route.city, state: 'GO',
+      distanceMeters: route.distanceMeters };
+    return json({ distanceKm: quote.distanceMeters / 1000, price: routePrice(quote.distanceMeters),
+      quoteToken: await signQuote(quote, secret), expiresAt: quote.expiresAt });
+  } catch {
+    return json({ error: 'Não foi possível consultar o frete agora' }, 502);
   }
 });

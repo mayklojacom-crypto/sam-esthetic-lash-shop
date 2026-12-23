@@ -14,13 +14,13 @@ export default function DeliveryPolicy() {
       <h2>Como o frete é calculado</h2>
       <ul>
         <li>Você informa o CEP e o número do endereço no carrinho ou no checkout.</li>
-        <li>O valor é calculado pela distância de rota entre a loja e o seu endereço, usando a tabela definida pela loja.</li>
+        <li>Calculamos uma rota estimada pelas ruas entre o CEP da loja e um ponto de referência do seu CEP. O número identifica o local da entrega. O preço da rota é o mesmo para todo o CEP.</li>
         <li>O frete aparece separado e somado ao total <strong>antes</strong> de você pagar.</li>
         <li>No momento do pagamento, produtos, cupom e frete são conferidos novamente pela loja. Se algo mudar, mostramos o novo total para você confirmar antes de gerar o Pix.</li>
       </ul>
 
       <h2>Se o cálculo não funcionar</h2>
-      <p>Às vezes o cálculo de rota pode ficar indisponível por alguns instantes. Nesse caso você pode continuar preenchendo seus dados e tentar novamente; nenhum valor é cobrado sem que o frete apareça para você.</p>
+      <p>Confira o CEP e tente de novo. Se ainda não houver uma rota para o seu CEP, fale com a loja pelo WhatsApp. Só liberamos o pagamento depois que o frete aparecer.</p>
 
       <h2>Modalidade e prazo</h2>
       <p>A entrega é feita por aplicativo de entregas. O prazo depende do endereço, do horário e da disponibilidade de entregadores, e pode ser confirmado com a loja após o pagamento.</p>
@@ -30,6 +30,7 @@ export default function DeliveryPolicy() {
 
       <h2>Dúvidas</h2>
       <p>Fale com a gente pelo <a href={STORE_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
+      <p>Rotas estimadas com dados do IBGE (CNEFE 2022) e © <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>. Consulte a <a href="/frete-cep.json" download>tabela de distâncias por CEP</a>, disponível sob a licença ODbL 1.0.</p>
     </PolicyLayout>
   );
 }

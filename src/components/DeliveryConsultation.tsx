@@ -103,7 +103,7 @@ export default function DeliveryConsultation({ productsTotal }: { productsTotal?
             <div className="rounded-lg border border-border bg-card p-3 space-y-2" role="status">
               <p className="text-sm font-semibold text-foreground">Endereço atendido ✓ · frete ainda não calculado</p>
               <p className="text-xs text-muted-foreground">
-                Nosso cálculo de rota não respondeu agora. Você pode seguir preenchendo seus dados — tentaremos calcular de novo antes do pagamento, e o valor só é cobrado depois de aparecer para você.
+                Não conseguimos calcular a rota para este CEP. Confira os dados e tente novamente. Se continuar sem cotação, veja <Link to="/entrega" className="underline">como falar com a loja</Link>.
               </p>
               <Button type="button" variant="outline" size="sm" disabled={refreshing} onClick={() => void retryQuote()}>
                 {refreshing ? <Loader2 className="animate-spin" /> : <RefreshCw />} Tentar calcular de novo
