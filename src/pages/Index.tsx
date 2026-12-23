@@ -7,6 +7,7 @@ import { Truck, Leaf, ArrowRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import whatsappIcon from '@/assets/whatsapp-icon.png';
 import HeroBannerCarousel from '@/components/HeroBannerCarousel';
+import VicyaBanner from '@/components/VicyaBanner';
 import { StoreSearch } from '@/components/StoreSearch';
 import ResponsiveImage from '@/components/ResponsiveImage';
 const samLogo = { url: '/brand/sam-logo.webp' };
@@ -89,6 +90,7 @@ const Index = () => {
             <span className="w-[66px] h-[66px] rounded-full grid place-items-center bg-secondary text-primary"><ArrowRight size={22} /></span>Ver tudo
           </Link>
         </nav>
+        <VicyaBanner />
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:mt-2">
           <section className="px-4 min-w-0">
             <div className="flex items-center justify-between mb-3 gap-2">

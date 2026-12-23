@@ -1,6 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { searchCatalog } from '@/lib/productSearch';
+import { vicyaSearch } from '@/lib/vicya';
+import VicyaBanner from '@/components/VicyaBanner';
 import { useSavedProducts } from '@/hooks/useSavedProducts';
 import { Search, X, Heart } from 'lucide-react';
 import { categories } from '@/data/products';
@@ -36,6 +38,7 @@ const Catalog = () => {
   const [sort, setSort] = useState('relevance');
   const { products, status, reload } = useProducts();
   const [stockOnly, setStockOnly] = useState(false);
+  const showVicya = !stockOnly && !favorites && (vicyaSearch(search) || (category === 'sobrancelhas' && !search.trim()));
   const choose = (id: string, fav = favorites) => {
     const params = new URLSearchParams();
     if (search.trim()) params.set('q', search.trim());
@@ -119,10 +122,11 @@ const Catalog = () => {
           </button>
         </div>
         {/* Results */}
+        {showVicya && <div className="mt-5"><VicyaBanner /></div>}
         <div className="px-4 mt-5">
           {status === 'loading' && <ProductGridSkeleton />}
           {status === 'error' && <CatalogError onRetry={reload} />}
-          {status === 'ready' && (
+          {status === 'ready' && (!showVicya || filtered.length > 0) && (
             <>
               <div className="flex justify-between gap-1 items-center mb-3">
                 <p aria-live="polite" className="text-xs text-muted-foreground">{filtered.length} {filtered.length === 1 ? 'produto' : 'produtos'}</p>

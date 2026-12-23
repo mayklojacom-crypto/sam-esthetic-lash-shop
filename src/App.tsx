@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -43,6 +44,17 @@ import RouteTracker from "./components/RouteTracker.tsx";
 import SalesAlerts from "./components/admin/SalesAlerts.tsx";
 
 const queryClient = new QueryClient();
+const Vicya = lazy(() => import("./pages/Vicya"));
+
+function StoreExtras() {
+  const { pathname } = useLocation();
+  if (/^\/vicya\/?$/i.test(pathname)) return null;
+  return <>
+    <DeliveryTickerBar />
+    <WhatsAppFloat />
+    {!import.meta.env.DEV && import.meta.env.VITE_STORE_PREVIEW !== '1' && <ExitIntentPopup />}
+  </>;
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -56,10 +68,11 @@ const App = () => (
             <VisitorTracker />
             <CookieConsent />
             <RouteTracker />
-            <DeliveryTickerBar />
+            <StoreExtras />
             <SalesAlerts />
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/vicya" element={<Suspense fallback={<p role="status" className="p-10 text-center">Carregando a linha Vicya…</p>}><Vicya /></Suspense>} />
               <Route path="/catalogo" element={<Catalog />} />
               <Route path="/catalogo/:categoria" element={<Catalog />} />
               <Route path="/produto/:slug" element={<ProductDetail />} />
@@ -91,8 +104,6 @@ const App = () => (
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
-            <WhatsAppFloat />
-            {!import.meta.env.DEV && import.meta.env.VITE_STORE_PREVIEW !== '1' && <ExitIntentPopup />}
           </BrowserRouter>
         </AdminAuthProvider>
         </DeliveryProvider>

@@ -1,0 +1,19 @@
+@font-face{font-family:VicyaSerif;src:url(/vicya/cormorant-garamond.woff2) format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:VicyaSerif;src:url(/vicya/vicya-italic.woff2) format('woff2');font-weight:300 700;font-style:italic;font-display:swap}
+.vic-banner{
+  display:flex; align-items:center; justify-content:space-between; isolation:isolate;
+  position:relative; overflow:hidden; border-radius:16px; color:#fff7ec;
+  background:radial-gradient(ellipse at 80% 110%,#b1814e,transparent 49%),linear-gradient(115deg,#211914 32%,#493326 77%,#705138);
+  padding:16px 6%; min-height:clamp(132px,16vw,190px); margin:0 16px 20px;
+}
+.vic-banner:before,.vic-banner:after{content:'';position:absolute;border:1px solid #e6b77555;border-radius:50%;width:70%;aspect-ratio:1;right:-14%;top:-10%;z-index:-1}
+.vic-banner:after{width:69%;right:-13%;top:-15%}
+.vic-banner strong{font:500 clamp(32px,5vw,64px)/1.12 VicyaSerif,Georgia,serif;white-space:nowrap;display:block;letter-spacing:-.04em;margin:5px 0 8px}
+.vic-banner i{color:#edc996}
+.vic-banner span{display:flex;align-items:center;gap:6px;font-size:clamp(12px,1.5vw,15px);font-weight:600}
+.vic-banner span:first-child{color:#efcf9e;font-size:clamp(9px,1.2vw,11px);letter-spacing:.125em;text-transform:uppercase}
+.vic-banner img{position:absolute;height:110%;width:auto;max-width:39%;object-fit:contain;right:10%;filter:drop-shadow(0 12px 12px #1d110b55);transition:transform .45s}
+@media(hover:hover){.vic-banner:hover img{transform:translateY(-4px)}}
+@media(max-width:640px){.vic-banner{padding:9px 4.5%;min-height:106px;margin-bottom:12px}.vic-banner img{right:5%;max-width:40%}.vic-banner span:first-child{letter-spacing:.04em}.vic-banner strong{font-size:clamp(25px,8.5vw,43px);margin:2px 0 4px}}
+@media(max-width:360px){.vic-banner span:first-child{font-size:8px;gap:3px}}
+@media(prefers-reduced-motion:reduce){.vic-banner img{transition:none}}

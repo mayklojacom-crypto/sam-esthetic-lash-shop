@@ -1,0 +1,66 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
+import Vicya from '@/pages/Vicya';
+import VicyaBanner from '@/components/VicyaBanner';
+import { StoreSearch } from '@/components/StoreSearch';
+import { consultVicya, shades, vicyaProducts, vicyaSearch } from '@/lib/vicya';
+
+vi.mock('@/contexts/CartContext', () => ({ useCart: () => ({totalItems:0}) }));
+vi.mock('@/lib/analytics', () => ({ track: { whatsappContact: vi.fn() } }));
+const renderVicya = () => render(<HelmetProvider><MemoryRouter><Vicya /></MemoryRouter></HelmetProvider>);
+
+describe('Vicya na Sam', () => {
+  beforeEach(() => { vi.spyOn(window, 'scrollTo').mockImplementation(() => {}); });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('abre a página pelo banner e pela busca, sem exigir itens cadastrados', () => {
+    render(<MemoryRouter><VicyaBanner/><StoreSearch products={[]} /></MemoryRouter>);
+    expect(screen.getByRole('link', {name:/Conheça a linha/})).toHaveAttribute('href','/vicya');
+    fireEvent.change(screen.getByRole('searchbox'), {target:{value:'hena'}});
+    expect(screen.getByRole('link', {name:/Ver a linha profissional/})).toHaveAttribute('href','/vicya');
+    expect(screen.queryByText(/Nenhum resultado/)).toBeNull();
+    expect(vicyaSearch('HENNA VICYA')).toBe(true);
+    expect(vicyaSearch('pinça')).toBe(false);
+  });
+
+  it('exibe só os preços sugeridos e consulta estoque de cada produto sem finalizar um pedido', () => {
+    renderVicya();
+    expect(vicyaProducts.map(p => p.price)).toEqual([54.9,32.9,28.9,28.9]);
+    const products = screen.getAllByRole('article');
+    expect(products).toHaveLength(4);
+    products.forEach((product,i) => {
+      const {name, price} = vicyaProducts[i];
+      expect(product.textContent).toContain(price.toFixed(2).replace('.',','));
+      const link = within(product).getByRole('link');
+      expect(link).toHaveAttribute('href',consultVicya(name));
+      expect(new URL(link.getAttribute('href')!).searchParams.get('text')).toContain(name);
+    });
+    expect(screen.queryByText(/Adicionar ao carrinho/)).toBeNull();
+  });
+
+  it('inclui a tonalidade escolhida na consulta via WhatsApp', () => {
+    renderVicya();
+    fireEvent.click(screen.getByRole('button',{name:/detalhes de Henna unitária/}));
+    const modal = within(screen.getByRole('dialog'));
+    for (const tone of shades) {
+      fireEvent.click(modal.getByRole('button',{name: tone.name}));
+      expect(modal.getByRole('link')).toHaveAttribute('href',consultVicya('Henna unitária',tone.name));
+      expect(modal.getByRole('img')).toHaveAttribute('alt',tone.name);
+    }
+  });
+
+  it('distingue descanso da mistura e tempo de ação e só monta o vídeo ao abrir', () => {
+    const { baseElement } = renderVicya();
+    expect(screen.getByText(/6 a 8 gotas/)).toBeInTheDocument();
+    expect(screen.getByText(/10 minutos antes/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:/15 min/}));
+    expect(screen.getByText(/Pigmentação intensa/)).toBeInTheDocument();
+    expect(baseElement.querySelector('video')).toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:/Assistir a Da mistura/}));
+    expect(baseElement.querySelector('video')).toHaveAttribute('controls');
+    fireEvent.click(screen.getByRole('button',{name:/Fechar vídeo/}));
+    expect(baseElement.querySelector('video')).toBeNull();
+  });
+});

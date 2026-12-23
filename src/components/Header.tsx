@@ -15,6 +15,7 @@ const Header = () => {
   const navLinks = [
     { path: '/', label: 'Início' },
     { path: '/catalogo', label: 'Catálogo' },
+    { path: '/vicya', label: 'Vicya' },
     { path: '/catalogo?favoritos=1', label: 'Favoritos' },
     { path: '/meu-pedido', label: 'Meu Pedido' },
     { path: '/blog', label: 'Dicas' },
@@ -49,7 +50,7 @@ const Header = () => {
             <button
               key={path}
               onClick={() => navigate(path)}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+              className={`px-2 lg:px-5 py-2 rounded-full text-sm whitespace-nowrap font-medium transition-all duration-200 ${
                 isActive(path)
                   ? 'bg-primary text-primary-foreground font-semibold'
                   : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
