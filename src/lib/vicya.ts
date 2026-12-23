@@ -18,5 +18,5 @@ export const consultVicya = (product?: string, shade?: string) => {
   const message = product
     ? 'Olá, Sam! Vi a linha Vicya no site. Vocês têm ' + product + (shade ? ' no tom ' + shade : '') + ' em estoque?'
     : 'Olá, Sam! Tenho interesse na linha Vicya para meu negócio. Quais produtos estão disponíveis e quais são as condições para compras em quantidade?';
-  return 'https://wa.me/5562998755213?text=' + encodeURIComponent(message);
+  return 'https://wa.me/556296437832?text=' + encodeURIComponent(message);
 };

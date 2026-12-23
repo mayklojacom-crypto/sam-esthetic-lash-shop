@@ -26,6 +26,7 @@ describe('Vicya na Sam', () => {
       renderVicya('/vicya/box?foto=1');
       const modal = within(screen.getByRole('dialog'));
       expect(modal.getByRole('heading')).toHaveTextContent('Professional Box Henna');
+      expect(modal.getByRole('link').getAttribute('href')).toMatch(/^https:\/\/wa\.me\/556296437832\?text=/);
       fireEvent.click(modal.getByRole('button', {name:/Compartilhar Professional Box/}));
       expect(writeText).toHaveBeenCalledWith('https://samestheticlash.shop/vicya/box?foto=1');
       fireEvent.click(modal.getByRole('button', {name:'Fechar detalhes'}));
