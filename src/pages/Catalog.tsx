@@ -26,6 +26,12 @@ const categoryMeta: Record<string, { title: string; description: string }> = {
   treino: { title: 'Material de Treino', description: 'Materiais para treino e prática de extensão de cílios.' },
 };
 
+const natalLash = ['cola-cherry-one-3g', 'cilios-4d-duplo', 'finalizador-cherry'];
+const natalRank = (slug: string) => {
+  const index = natalLash.indexOf(slug);
+  return index < 0 ? natalLash.length : index;
+};
+
 const Catalog = () => {
   const { categoria } = useParams();
   const [searchParams] = useSearchParams();
@@ -65,6 +71,9 @@ const Catalog = () => {
     (category === 'todos' || p.category === category) && (!stockOnly || (p.stock ?? 0) > 0)
   ), search), [category, stockOnly, products, search]);
   const filtered = matches.hits.filter(p => !favorites || saved.includes(p.id));
+  const fromNatal = searchParams.get('utm_campaign') === 'sam_natal_lash_2026'
+    && category === 'todos' && !favorites && !search.trim() && sort === 'relevance';
+  if (fromNatal) filtered.sort((a, b) => natalRank(a.slug) - natalRank(b.slug));
   if (sort === 'cheap') filtered.sort((a,b) => a.price - b.price);
   if (sort === 'high') filtered.sort((a,b) => b.price - a.price);
   if (sort === 'name') filtered.sort((a,b) => a.name.localeCompare(b.name, 'pt-BR'));
