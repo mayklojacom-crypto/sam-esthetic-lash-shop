@@ -72,7 +72,7 @@ const App = () => (
             <SalesAlerts />
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/vicya/:item?" element={<Suspense fallback={<p role="status" className="p-10 text-center">Carregando a linha Vicya…</p>}><Vicya /></Suspense>} />
+              <Route path="/vicya/:item?" element={<Suspense fallback={<p role="status" className="p-10 text-center">Carregando o kit Vicya…</p>}><Vicya /></Suspense>} />
               <Route path="/catalogo" element={<Catalog />} />
               <Route path="/catalogo/:categoria" element={<Catalog />} />
               <Route path="/produto/:slug" element={<ProductDetail />} />

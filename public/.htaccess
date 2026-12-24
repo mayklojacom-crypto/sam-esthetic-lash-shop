@@ -1,6 +1,8 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  # Previously shared links for individual items now open the complete kit.
+  RewriteRule ^vicya/(henna|fixador|removedor)(/index\.html|/)?$ /vicya/box [R=302,L,NC]
   RewriteRule ^index\.html$ - [L]
   # Serve the same pre-rendered metadata to customers and link preview clients.
   RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f

@@ -82,9 +82,9 @@ export async function buildPreviews(outDir, mode, refresh = false) {
   const pages = [
     ...products.map(p => ({ ...p, path: '/produto/' + p.slug, type: 'product' })),
     { path: '/vicya', name: 'Henna Vicya', type: 'website', image: '/vicya/capa.webp',
-      description: 'Conheça a linha profissional, os tons de henna e o guia de aplicação com a Sam Esthetic, representante oficial Vicya.' },
+      description: 'Conheça o kit completo Professional Box Henna Vicya e o guia de aplicação com a Sam Esthetic, representante oficial Vicya.' },
     ...line.map(p => ({ ...p, name: p.name + ' Vicya', type: 'product', path: '/vicya/' + p.id,
-      image: '/vicya/' + (p.id === 'henna' ? 'medio' : p.id) + '.webp' })),
+      image: '/vicya/' + p.id + '.webp' })),
   ];
   const template = refresh ? '' : await readFile(join(outDir, 'index.html'), 'utf8');
   let failures = 0;

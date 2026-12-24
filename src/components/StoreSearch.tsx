@@ -30,7 +30,7 @@ export function StoreSearch({ products }: { products: Product[] }) {
     {open && <div className="absolute top-full inset-x-0 mt-1 bg-card rounded-2xl shadow-elevated border p-2 max-h-[48vh] overflow-y-auto">
       {vicya && <Link to="/vicya" className="flex items-center gap-3 p-2 rounded-xl bg-[#f5eee6] text-[#382213]">
         <ResponsiveImage src="/vicya/box.webp" alt="" width={48} height={48} />
-        <span className="flex-1 text-sm"><strong>Henna Vicya</strong><br/>Ver a linha profissional</span><ArrowUpRight size={17}/>
+        <span className="flex-1 text-sm"><strong>Henna Vicya</strong><br/>Ver o kit completo</span><ArrowUpRight size={17}/>
       </Link>}
       {approximate && <p className="text-xs p-2 text-muted-foreground">Resultados parecidos</p>}
       {hits.slice(0,4).map(p => <Link key={p.id} to={'/produto/' + p.slug}

@@ -6,7 +6,7 @@ import Vicya from '@/pages/Vicya';
 import VicyaBanner from '@/components/VicyaBanner';
 import VicyaBoxCard from '@/components/VicyaBoxCard';
 import { StoreSearch } from '@/components/StoreSearch';
-import { consultVicya, shades, vicyaProducts, vicyaSearch } from '@/lib/vicya';
+import { consultVicya, vicyaSearch } from '@/lib/vicya';
 
 vi.mock('@/contexts/CartContext', () => ({ useCart: () => ({totalItems:0}) }));
 vi.mock('@/lib/analytics', () => ({ track: { whatsappContact: vi.fn() } }));
@@ -43,44 +43,38 @@ describe('Vicya na Sam', () => {
     expect(card.getByRole('link', { name: /Vicya · Professional Box Henna/ })).toHaveAttribute('href', '/vicya/box');
     expect(card.getByText('Preço sugerido')).toBeVisible();
     expect(card.getByText(/54,90/)).toBeVisible();
-    expect(card.getByRole('link', { name: /Consultar estoque/ })).toHaveAttribute('href', consultVicya('Professional Box Henna'));
+    expect(card.getByRole('link', { name: /Consultar tons/ })).toHaveAttribute('href', consultVicya());
     expect(card.queryByText(/Adicionar/)).toBeNull();
   });
 
   it('abre a página pelo banner e pela busca, sem exigir itens cadastrados', () => {
     render(<MemoryRouter><VicyaBanner/><StoreSearch products={[]} /></MemoryRouter>);
-    expect(screen.getByRole('link', {name:/Conheça a linha/})).toHaveAttribute('href','/vicya');
+    expect(screen.getByRole('link', {name:/Conheça o kit/})).toHaveAttribute('href','/vicya');
     fireEvent.change(screen.getByRole('searchbox'), {target:{value:'hena'}});
-    expect(screen.getByRole('link', {name:/Ver a linha profissional/})).toHaveAttribute('href','/vicya');
+    expect(screen.getByRole('link', {name:/Ver o kit completo/})).toHaveAttribute('href','/vicya');
     expect(screen.queryByText(/Nenhum resultado/)).toBeNull();
     expect(vicyaSearch('HENNA VICYA')).toBe(true);
     expect(vicyaSearch('pinça')).toBe(false);
   });
 
-  it('exibe só os preços sugeridos e consulta estoque de cada produto sem finalizar um pedido', () => {
+  it('oferece apenas o kit completo pelo preço sugerido, sem expor o saldo de estoque', () => {
     renderVicya();
-    expect(vicyaProducts.map(p => p.price)).toEqual([54.9,32.9,28.9,28.9]);
-    const products = screen.getAllByRole('article');
-    expect(products).toHaveLength(4);
-    products.forEach((product,i) => {
-      const {name, price} = vicyaProducts[i];
-      expect(product.textContent).toContain(price.toFixed(2).replace('.',','));
-      const link = within(product).getByRole('link');
-      expect(link).toHaveAttribute('href',consultVicya(name));
-      expect(new URL(link.getAttribute('href')!).searchParams.get('text')).toContain(name);
-    });
+    const kit = within(screen.getByRole('article'));
+    expect(kit.getByRole('heading')).toHaveTextContent('Professional Box Henna');
+    expect(kit.getByText('Preço sugerido')).toHaveTextContent('54,90');
+    expect(kit.getByRole('link')).toHaveAttribute('href', consultVicya());
+    expect(new URL(consultVicya()).searchParams.get('text')).toContain('Professional Box Henna Vicya');
+    expect(screen.queryByText(/unitária|32,90|28,90|15 (kits|unidades|em estoque)/i)).toBeNull();
     expect(screen.queryByText(/Adicionar ao carrinho/)).toBeNull();
+    fireEvent.click(kit.getByRole('button',{name:/Ver detalhes/}));
+    expect(within(screen.getByRole('dialog')).getByText('Preço sugerido')).toHaveTextContent('54,90');
   });
 
-  it('inclui a tonalidade escolhida na consulta via WhatsApp', () => {
-    renderVicya();
-    fireEvent.click(screen.getByRole('button',{name:/detalhes de Henna unitária/}));
+  it.each(['henna', 'removedor', 'fixador'])('direciona o antigo link de %s ao kit completo', item => {
+    renderVicya('/vicya/' + item + '?utm_source=meta');
     const modal = within(screen.getByRole('dialog'));
-    for (const tone of shades) {
-      fireEvent.click(modal.getByRole('button',{name: tone.name}));
-      expect(modal.getByRole('link')).toHaveAttribute('href',consultVicya('Henna unitária',tone.name));
-      expect(modal.getByRole('img')).toHaveAttribute('alt',tone.name);
-    }
+    expect(modal.getByRole('heading')).toHaveTextContent('Professional Box Henna');
+    expect(modal.getByRole('link')).toHaveAttribute('href', consultVicya());
   });
 
   it('distingue descanso da mistura e tempo de ação e só monta o vídeo ao abrir', () => {

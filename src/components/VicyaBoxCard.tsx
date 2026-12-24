@@ -18,11 +18,11 @@ export default function VicyaBoxCard() {
       <div className="mt-auto p-2.5 pt-2">
         <p className="text-xs text-muted-foreground">Preço sugerido</p>
         <p className="text-[19px] font-extrabold text-primary tracking-tight">{formatBRL(vicyaBox.price)}</p>
-        <a href={consultVicya(vicyaBox.name)} target="_blank" rel="noopener noreferrer"
-          aria-label="Consultar estoque do kit Vicya pelo WhatsApp"
+        <a href={consultVicya()} target="_blank" rel="noopener noreferrer"
+          aria-label="Consultar tons do kit Vicya pelo WhatsApp"
           onClick={() => track.whatsappContact('vicya', 'contact')}
           className="mt-3 flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-[13px] font-semibold transition-colors">
-          <MessageCircle size={15} className="hidden min-[380px]:block" /> Consultar estoque
+          <MessageCircle size={15} className="hidden min-[380px]:block" /> Consultar tons
         </a>
       </div>
     </article>

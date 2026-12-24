@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ProductShare, ShareMeta } from '@/components/ProductShare';
 import { ArrowDown, ArrowLeft, ArrowUpRight, BadgeCheck, ChevronRight, MessageCircle, Play, Plus, ShoppingBag, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -7,7 +7,7 @@ import ResponsiveImage from '@/components/ResponsiveImage';
 import { useCart } from '@/contexts/CartContext';
 import { track } from '@/lib/analytics';
 import { formatBRL } from '@/lib/checkoutRules';
-import { consultVicya, shades, vicyaProducts } from '@/lib/vicya';
+import { consultVicya, vicyaBox } from '@/lib/vicya';
 import './Vicya.css';
 
 const videos = [
@@ -55,50 +55,37 @@ function Film({ index, hero = false }: { index: number; hero?: boolean }) {
   </Dialog.Root>;
 }
 
-function Product({ product }: { product: typeof vicyaProducts[number] }) {
-  const { item } = useParams();
+function KitDetails({ modal = false }: { modal?: boolean }) {
+  return <div className="v-detail">
+    <span className="v-kicker">Vicya · {vicyaBox.label}</span>
+    {modal ? <Dialog.Title>{vicyaBox.name}</Dialog.Title> : <h2>Professional Box <i>Henna</i></h2>}
+    {modal ? <Dialog.Description>{vicyaBox.description}</Dialog.Description> : <p>{vicyaBox.description}</p>}
+    <p className="v-price">Preço sugerido <strong>{formatBRL(vicyaBox.price)}</strong></p>
+    <Contact className="v-action" message={consultVicya()}><MessageCircle size={18}/> Consultar tons pelo WhatsApp</Contact>
+    <ProductShare name={vicyaBox.name + ' Vicya'} path="/vicya/box" label
+      className="mt-2 w-full flex items-center justify-center gap-2 text-sm font-medium min-h-11" />
+  </div>;
+}
+
+function Kit({ open }: { open: boolean }) {
   const navigate = useNavigate();
-  const path = '/vicya/' + product.id;
-  const [shade, setShade] = useState<typeof shades[number]>();
-  const henna = product.id === 'henna';
-  const picture = '/vicya/' + (henna ? shade?.id || 'medio' : product.id) + '.webp';
-  const inquiry = consultVicya(product.name, shade?.name);
-  return <article>
-    <Dialog.Root open={item === product.id}
-      onOpenChange={open => navigate(open ? path : '/vicya', { replace: true, preventScrollReset: true })}>
-      <Dialog.Trigger className="v-tile" aria-label={'Ver detalhes de ' + product.name}>
-        <ResponsiveImage width={720} height={720} src={picture} alt=""/>
+  return <article className="v-kit">
+    <Dialog.Root open={open}
+      onOpenChange={next => navigate(next ? '/vicya/box' : '/vicya', { replace: true, preventScrollReset: true })}>
+      <Dialog.Trigger className="v-tile" aria-label={'Ver detalhes de ' + vicyaBox.name}>
+        <ResponsiveImage width={720} height={720} src="/vicya/box.webp" alt=""/>
         <span><Plus size={18}/></span>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="v-overlay"/>
         <Dialog.Content className="v-modal">
           <Dialog.Close aria-label="Fechar detalhes" className="v-close"><X size={20}/></Dialog.Close>
-          <ResponsiveImage src={picture} width={720} height={720} alt={shade?.name || product.name} />
-          <div className="v-detail">
-            <span className="v-kicker">Vicya · {product.label}</span>
-            <Dialog.Title>{product.name}</Dialog.Title>
-            <Dialog.Description>{product.description}</Dialog.Description>
-            {henna && <fieldset><legend>Tom para consulta</legend>
-              <div>{shades.map(tone => <button key={tone.id} aria-pressed={tone.id === shade?.id}
-                onClick={() => setShade(shade === tone ? undefined : tone)}>
-                <i style={{backgroundColor:tone.color}}/>{tone.name}
-              </button>)}</div>
-            </fieldset>}
-            <p className="v-price">Preço sugerido <strong>{formatBRL(product.price)}</strong></p>
-            <Contact className="v-action" message={inquiry}><MessageCircle size={18}/> Consultar pelo WhatsApp</Contact>
-            <ProductShare name={product.name + ' Vicya'} path={path} label
-              className="mt-2 w-full flex items-center justify-center gap-2 text-sm font-medium min-h-11" />
-          </div>
+          <ResponsiveImage src="/vicya/box.webp" width={720} height={720} alt={vicyaBox.name} />
+          <KitDetails modal />
         </Dialog.Content>
       </Dialog.Portal>
-      <span className="v-label">{shade?.name || product.label}</span>
-      <h3>{product.name}</h3>
-      <p>{formatBRL(product.price)}</p>
-      <Contact className="v-query" message={inquiry} label={'Consultar estoque de ' + product.name + ' pelo WhatsApp'}>
-        <MessageCircle size={16}/> Consultar estoque
-      </Contact>
     </Dialog.Root>
+    <KitDetails />
   </article>;
 }
 
@@ -128,22 +115,24 @@ function Guide() {
 export default function Vicya() {
   const { totalItems } = useCart();
   const { item } = useParams();
-  const selected = vicyaProducts.find(p => p.id === item);
+  const { search, hash } = useLocation();
+  const selected = item === vicyaBox.id ? vicyaBox : undefined;
   useEffect(() => {
     const section = document.getElementById(window.location.hash.slice(1));
     if (section) section.scrollIntoView();
     else window.scrollTo(0,0);
   }, []);
+  if (item && !selected) return <Navigate to={{ pathname: '/vicya/box', search, hash }} replace />;
   return <div className="vicya">
     <ShareMeta path={selected ? '/vicya/' + selected.id : '/vicya'}
       name={selected ? selected.name + ' Vicya' : 'Henna Vicya em Goiânia'}
-      description={selected?.description || 'Conheça a linha profissional, os tons de henna e o guia de aplicação com a Sam Esthetic, representante oficial Vicya.'} />
+      description={selected?.description || 'Conheça o kit completo Professional Box Henna Vicya e o guia de aplicação com a Sam Esthetic, representante oficial Vicya.'} />
     <div className="v-strip"><BadgeCheck size={16}/> Sam Esthetic <span>·</span> Representante oficial Vicya</div>
     <header className="v-head">
       <nav className="v-width" aria-label="Navegação Vicya">
         <Link to="/"><ArrowLeft size={17}/> Loja Sam</Link>
         <div className="v-brand">VICYA<small>Professional</small></div>
-        <div><a href="#linha">Produtos</a><a href="#preparo">Guia de uso</a>
+        <div><a href="#linha">O kit</a><a href="#preparo">Guia de uso</a>
           <Link to="/carrinho" aria-label={'Carrinho, ' + totalItems + ' itens'}><ShoppingBag size={21} strokeWidth={1.55}/>{totalItems || ''}</Link>
         </div>
       </nav>
@@ -157,17 +146,13 @@ export default function Vicya() {
           <h1>Henna <i>Vicya</i></h1>
           <p>Do natural ao marcante, escolha o tom e a intensidade para cada olhar.</p>
           <div className="v-actions">
-            <a href="#linha" className="v-action">Ver produtos <ArrowDown size={17}/></a>
+            <a href="#linha" className="v-action">Ver o kit <ArrowDown size={17}/></a>
             <Film index={0} hero/>
           </div>
         </div>
       </section>
       <section id="linha" className="v-width v-section">
-        <div className="v-intro">
-          <h2>A linha <i>profissional</i></h2>
-          <p>Preços sugeridos pela Vicya.<br/>Consulte o estoque com a Sam pelo WhatsApp.</p>
-        </div>
-        <div className="v-products">{vicyaProducts.map(p => <Product key={p.id} product={p}/>)}</div>
+        <Kit open={!!selected}/>
         <a className="v-guide-link" href="#preparo">Como preparar e aplicar a henna <ChevronRight size={16}/></a>
       </section>
       <Guide/>
@@ -176,11 +161,11 @@ export default function Vicya() {
         <div className="v-films">{videos.map((v,i)=><Film key={v.id} index={i}/>)}</div>
       </section>
       <section className="v-business">
-        <ResponsiveImage src="/vicya/linha.webp" width={900} height={600} alt="Embalagens da linha Vicya Professional"/>
+        <ResponsiveImage src="/vicya/capa-mobile.webp" width={900} height={600} alt="Kit completo Professional Box Henna Vicya"/>
         <div><p className="v-kicker">Compras em quantidade</p>
           <h2>Para seu estúdio <i>ou loja</i></h2>
-          <p>Fale com a Sam sobre os tons, as quantidades e a entrega em Goiânia e Aparecida de Goiânia.</p>
-          <Contact message={consultVicya()} className="v-action">Falar com a Sam <ArrowUpRight size={18}/></Contact>
+          <p>Consulte os tons do kit completo e as condições de entrega em Goiânia e Aparecida de Goiânia.</p>
+          <Contact message={consultVicya(true)} className="v-action">Falar com a Sam <ArrowUpRight size={18}/></Contact>
         </div>
       </section>
     </main>

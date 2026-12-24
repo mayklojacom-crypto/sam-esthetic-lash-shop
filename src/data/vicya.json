@@ -3,28 +3,7 @@
     "id": "box",
     "name": "Professional Box Henna",
     "price": 54.9,
-    "label": "Kit profissional",
+    "label": "Kit completo",
     "description": "Henna, fixador, removedor, copinho e pazinha reunidos em um só kit."
-  },
-  {
-    "id": "henna",
-    "name": "Henna unitária",
-    "price": 32.9,
-    "label": "3 g · 4 tons",
-    "description": "Escolha a tonalidade de henna para repor no seu estúdio."
-  },
-  {
-    "id": "removedor",
-    "name": "Removedor",
-    "price": 28.9,
-    "label": "15 g",
-    "description": "Para ajustar o contorno e retirar o excesso de henna durante o design."
-  },
-  {
-    "id": "fixador",
-    "name": "Fixador",
-    "price": 28.9,
-    "label": "15 ml",
-    "description": "Com conta-gotas para dosar a mistura de henna, uma gota por vez."
   }
 ]
